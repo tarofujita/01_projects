@@ -1,0 +1,5 @@
+$out_dir = 'build';
+
+$pdflatex = 'pdflatex -interaction=nonstopmode -file-line-error -halt-on-error -synctex=1 %O %S';
+
+$bibtex_use = (exists $ENV{'LATEXMK_USE_BIBER'} ? $ENV{'LATEXMK_USE_BIBER'} : 1) ? 2 : 0;

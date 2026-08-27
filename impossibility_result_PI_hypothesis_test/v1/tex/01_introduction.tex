@@ -1,0 +1,58 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Consider a partial identification problem in which the parameter of interest $\theta$ is real-valued, and its sharp identified set $\Theta_S(P)$ consistent with the observed-data distribution $P$ is given by an interval 
+\[
+\Theta_S(P) = [\theta_{\mathrm{SL}}(P),\theta_{\mathrm{SU}}(P)].
+\]
+A question of central empirical interest is whether the data suggest that a given value $c_0$ belongs to this set. Focusing on the lower bound for the moment, this can be formulated as the one-sided hypothesis
+\begin{equation}\label{eq:hypothesis}
+H_0 : \theta_{\mathrm{SL}}(P) \leq c_0
+\qquad \text{against} \qquad
+H_1 : \theta_{\mathrm{SL}}(P) > c_0 .
+\end{equation}
+
+Suppose $\theta_{\mathrm{SL}}(P)$ admits a regular and asymptotically linear (RAL) estimator $\widehat\theta_{\mathrm{SL}}$ that is semiparametrically efficient, so that $\sqrt{n}(\widehat\theta_{\mathrm{SL}} - \theta_{\mathrm{SL}}(P)) \convd \mcN(0,\sigma_{\mathrm{SL}}^2(P))$ with $\sigma_{\mathrm{SL}}^2(P)$ being the semiparametric efficiency bound for $\theta_{\mathrm{SL}}$ at $P$. A common test for the hypothesis \eqref{eq:hypothesis} is then the one-sided Wald test
+\begin{equation}\label{eq:test-sl}
+T_{\mathrm{SL}}
+= \frac{\sqrt{n}\bigp{\widehat\theta_{\mathrm{SL}} - c_0}}{\widehat\sigma_{\mathrm{SL}}},
+\qquad
+\phi_{\mathrm{SL}} = \one{T_{\mathrm{SL}} > z_{1-\alpha}},
+\end{equation}
+where $\widehat\sigma_{\mathrm{SL}}^2$ is a consistent estimator of $\sigma_{\mathrm{SL}}^2(P)$ and $z_{1-\alpha}$ is the $(1-\alpha)$ quantile of the standard normal distribution. This is a natural choice, because a one-sided test based on a semiparametrically efficient estimator is uniformaly most powerful in the local asymptotic sense \parencite{vandervaart2000asymptotic}.
+
+In many applications, however, one can also construct a \emph{conservative} lower bound $\theta_{\mathrm{CL}}(P)$ such that $\theta_{\mathrm{CL}}(P) \leq \theta_{\mathrm{SL}}(P)$ for every $P$ in the model. Suppose there exists a RAL estimator $\widehat\theta_{\mathrm{CL}}$ for $\theta_{\mathrm{CL}}(P)$, and consider the analogous Wald test based on this conservative estimator:
+\begin{equation}\label{eq:test-cl}
+T_{\mathrm{CL}}
+= \frac{\sqrt{n}\bigp{\widehat\theta_{\mathrm{CL}} - c_0}}{\widehat\sigma_{\mathrm{CL}}},
+\qquad
+\phi_{\mathrm{CL}} = \one{T_{\mathrm{CL}} > z_{1-\alpha}}.
+\end{equation}
+
+Because $\theta_{\mathrm{CL}}(P) \leq \theta_{\mathrm{SL}}(P)$, and hence $\theta_{\mathrm{CL}}(P) \leq c_0$ under $H_0$, every distribution in the null is rejected with probability at most $\alpha$ in the limit; that is, for every $P$ satisfying $H_0$,
+\[
+P(\phi_{\mathrm{CL}} = 1)
+= P\Bigp{\frac{\sqrt{n}\bigp{\widehat\theta_{\mathrm{CL}} - c_0}}{\widehat\sigma_{\mathrm{CL}}} > z_{1-\alpha}}
+\leq P\Bigp{\frac{\sqrt{n}\bigp{\widehat\theta_{\mathrm{CL}} - \theta_{\mathrm{CL}}(P)}}{\widehat\sigma_{\mathrm{CL}}} > z_{1-\alpha}}
+\longrightarrow \alpha.
+\]
+Hence $\phi_{\mathrm{CL}}$ is an asymptotically level-$\alpha$ test for the hypothesis \eqref{eq:hypothesis}, even though it is based on the conservative estimator $\widehat\theta_{\mathrm{CL}}$.
+
+At the same time, $\theta_{\mathrm{CL}}(P)$ is a different parameter from $\theta_{\mathrm{SL}}(P)$, so its efficient RAL estimator generally has a different asymptotic variance; in particular, $\sigma_{\mathrm{CL}}^2(P)$ may be smaller than $\sigma_{\mathrm{SL}}^2(P)$. One may then wonder:
+\begin{quote}
+\emph{If the potential variance reduction $\sigma_{\mathrm{SL}}^2(P) - \sigma_{\mathrm{CL}}^2(P)$ is large enough relative to the tightness loss $\theta_{\mathrm{SL}}(P) - \theta_{\mathrm{CL}}(P)$, can $\phi_{\mathrm{CL}}$ have higher power than $\phi_{\mathrm{SL}}$ in \eqref{eq:hypothesis} for some null value $c_0$ and some alternative $P$?}
+\end{quote}
+
+Figure~\ref{fig:power-intuition} illustrates the intuition behind this question. 
+
+
+Of course, test powers cannot be compared meaningfully within a standard asymptotic framework, since the power of any consistent test converges to one as the sample size grows. I therefore work in a local asymptotic framework in which $\theta_{\mathrm{SL}}(P) - c_0$ and $\theta_{\mathrm{SL}}(P) - \theta_{\mathrm{CL}}(P)$ are both of order $n^{-1/2}$. Under this locally asymptotically normal (LAN) framework, I show that the conjectured power gain of the conservative estimator is in fact \emph{impossible}.
+
+
+\input{tex/fig_power_intuition}
+
+\subsection{Examples}
+\label{sec:examples}
+
+\subsection{Related literature}
+\label{sec:related-literature}

@@ -1,0 +1,526 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage[authoryear,round]{natbib}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+
+\definecolor{accent}{RGB}{34,75,112}
+\definecolor{soft}{RGB}{241,246,249}
+\definecolor{rulegray}{RGB}{175,185,193}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\normal}{\mathcal N}
+\newcommand{\Tspace}{\mathcal T}
+\newcommand{\Gnull}{\mathcal G_0}
+\newcommand{\Galt}{\mathcal G_1}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\cond}{\mathrm{cond}}
+\newcommand{\pool}{\mathrm{pool}}
+\newcommand{\barPhi}{\overline\Phi}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.48em}
+\setlist[itemize]{leftmargin=1.45em,itemsep=0.18em,topsep=0.2em}
+\setlist[enumerate]{leftmargin=1.7em,itemsep=0.18em,topsep=0.2em}
+\renewcommand{\arraystretch}{1.17}
+
+\pagestyle{fancy}
+\setlength{\headheight}{22pt}
+\fancyhf{}
+\fancyhead[L]{\small\color{accent}Efficient tests and direction-specific power}
+\fancyhead[R]{\small\color{accent}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+
+\title{\vspace{-2.8em}\textcolor{accent}{\bfseries Efficient Tests, Restricted Directions,\ and Adaptive Power}\\[0.35em]
+\large A short note on local asymptotic optimality and a Bernoulli--normal example}
+\author{}
+\date{August 24, 2026}
+
+\begin{document}
+\maketitle
+\vspace{-2.5em}
+
+\begin{center}
+\colorbox{soft}{\parbox{0.91\textwidth}{
+\textbf{Summary.}
+For a smooth scalar functional, the regular efficient-estimator test attains the local asymptotic power envelope at a fixed null-boundary distribution, simultaneously along every fixed differentiable alternative direction, \emph{among tests whose level is controlled over the entire composite null}. This does not compare it with procedures that control level only on a smaller collection of null directions. Such restricted-validity procedures can have greater power in favored directions. A simple Bernoulli--normal model makes the distinction explicit: pooling all outcomes beats the efficient conditional-mean test for some local alternatives when the sign restriction $t\geq0$ is maintained, but it overrejects along omitted directions with $t<0$.
+}}
+\end{center}
+
+\section{Question and terminology}
+
+Let $\psi(P)=\theta(P)-c_0$ and consider
+\[
+  H_0:\psi(P)\leq0
+  \qquad\text{versus}\qquad
+  H_1:\psi(P)>0.
+\]
+The discussion concerns three distinct notions that are sometimes all described as ``adaptive'' or ``direction-specific'':
+
+\begin{enumerate}
+  \item \textbf{Omnibus local efficiency:} control level over every local-null direction and maximize power over every local-alternative direction.
+  \item \textbf{Restricted-direction optimality:} assume a smaller tangent cone or a smaller set of null distributions, and redirect power toward the corresponding alternatives.
+  \item \textbf{Data-driven adaptation:} use the data to select a direction, model, score, or smoothness scale while attempting to preserve a stated form of size control.
+\end{enumerate}
+
+The Bernoulli example below is primarily of the second type. It becomes a post-model-selection problem of the third type if the sign restriction is not known and the data are used to decide whether pooling is appropriate.
+
+\section{What the standard efficient-test theorem says}
+
+Fix a distribution $P_0$ on the boundary, so that $\psi(P_0)=0$. Suppose $\psi$ is pathwise differentiable at $P_0$ relative to a tangent space $\Tspace(P_0)$, with efficient influence function $\widetilde\phi_{P_0}$. Write
+\[
+  \dot\psi_{P_0}(g)
+  =\E_{P_0}[\widetilde\phi_{P_0}g],
+  \qquad
+  V_\eff(P_0)=\E_{P_0}[\widetilde\phi_{P_0}^2].
+\]
+For a differentiable submodel $s\mapsto P_{s,g}$ through $P_0$ with score $g$, consider the local alternatives $P_{h/\sqrt n,g}$.
+
+Theorem 25.44 of \citet{vandervaart1998} gives the following upper bound. For every sequence of level-$\alpha$ tests with power functions $\pi_n$, every fixed $g\in\Tspace(P_0)$ satisfying $\dot\psi_{P_0}(g)>0$, and every fixed $h>0$,
+\begin{equation}\label{eq:vdv-bound}
+  \limsup_{n\to\infty}\pi_n(P_{h/\sqrt n,g})
+  \leq
+  1-\Phi\!\left(
+    z_{1-\alpha}
+    -h\frac{\dot\psi_{P_0}(g)}{\sqrt{V_\eff(P_0)}}
+  \right).
+\end{equation}
+Lemma 25.45 shows that a properly studentized regular efficient estimator attains the right-hand side for every such fixed $(g,h)$. This is the precise sense in which the test is asymptotically locally uniformly most powerful.
+
+Two qualifications are important.
+
+\begin{itemize}
+  \item The word \emph{uniformly} has the UMP meaning: the same test attains the pointwise power envelope at every fixed local alternative in the stated experiment. The theorem does not, by itself, assert a uniform-convergence result involving a supremum over an unrestricted class of $g$.
+  \item The base distribution $P_0$ is fixed. Pointwise efficiency at every regular boundary distribution does not automatically imply convergence uniform over all boundary distributions.
+\end{itemize}
+
+In Chapter 15, a level-$\alpha$ test has size at most $\alpha$ over the complete null parameter set. Consequently, the comparison class underlying \eqref{eq:vdv-bound} controls rejection not merely at $P_0$, but along every relevant null direction generated by the full local experiment. The bound applies to arbitrary level-$\alpha$ tests; regularity of an estimator is used to show that the efficient-estimator test attains the bound, not to restrict all competitors to estimator-based tests. Related semiparametric characterizations are given by \citet{choihallschick1996}.
+
+\section{What the theorem does not say}
+
+Define the full collections of first-order local directions
+\[
+  \Gnull=\{g\in\Tspace(P_0):\dot\psi_{P_0}(g)\leq0\},
+  \qquad
+  \Galt=\{g\in\Tspace(P_0):\dot\psi_{P_0}(g)>0\}.
+\]
+Suppose instead that a procedure is calibrated only on a strict subset
+\[
+  \Gnull^\dagger\subsetneq\Gnull.
+\]
+Such a procedure is not a level-$\alpha$ test for the original composite null experiment. It is a level-$\alpha$ test for a \emph{smaller maintained model}. The efficient-test power bound for the full model therefore does not compare the two procedures.
+
+The smaller local null can change the Gaussian limit problem. Coordinates that are nuisance variation under the full null may become informative once some nuisance directions are ruled out. A test can then use those coordinates to gain power on selected alternatives. The gain has one of two interpretations:
+
+\begin{itemize}
+  \item If the restriction is scientifically maintained in advance, the gain is legitimate power from a smaller model.
+  \item If the restriction is only convenient or is selected after inspecting the data, the gain is purchased by weaker validity and may show up as overrejection near omitted directions.
+\end{itemize}
+
+The standard theorem also does not establish finite-sample UMP behavior, higher-order optimality, optimality along nondifferentiable or second-order directions, or optimality under alternative criteria such as weighted-average power or minimax power over a restricted alternative set.
+
+\begin{remark}[Pointwise size is weaker than local-uniform size]
+The condition
+\[
+  \limsup_{n\to\infty}\E_P[\phi_n]\leq\alpha
+  \quad\text{for every fixed }P\in H_0
+\]
+does not generally imply size control along every triangular sequence $P_n\in H_0$ converging to a boundary distribution. This distinction is central to superefficiency, pretesting, and post-model-selection inference.
+\end{remark}
+
+\section{Bernoulli--normal example}
+
+\subsection{Model, target, and two statistics}
+
+Let
+\[
+  X_i\sim\operatorname{Bernoulli}(1/2),
+  \qquad
+  Y_i=\mu+(2X_i-1)t+\varepsilon_i,
+  \qquad
+  \varepsilon_i\stackrel{\mathrm{iid}}{\sim}\normal(0,1),
+\]
+with $X_i$ independent of $\varepsilon_i$. Thus
+\[
+  Y\mid X=1\sim\normal(\mu+t,1),
+  \qquad
+  Y\mid X=0\sim\normal(\mu-t,1).
+\]
+The target is
+\[
+  \theta=\E[Y\mid X=1]=\mu+t,
+\]
+and the null is $H_0:\theta\leq c_0$.
+
+Consider
+\[
+  \widehat\theta_\cond
+  =\frac{\sum_{i=1}^n X_iY_i}{\sum_{i=1}^n X_i},
+  \qquad
+  \widehat\theta_\pool=\bar Y.
+\]
+The first estimator is regular for $\theta$ in the full $(\mu,t)$ model. The second targets
+\[
+  \E[Y]=\mu=\theta-t,
+\]
+and is therefore a downward-biased proxy for $\theta$ when $t>0$.
+
+At $(\mu,t)=(c_0,0)$, the scores for $(\mu,t)$ are
+\[
+  \ell_\mu=\varepsilon,
+  \qquad
+  \ell_t=(2X-1)\varepsilon,
+\]
+and the Fisher information matrix is the identity. Since the gradient of $\theta=\mu+t$ is $(1,1)^\top$, the efficiency bound for $\sqrt n$ estimation of $\theta$ is $2$. The conditional estimator attains it:
+\[
+  \sqrt n(\widehat\theta_\cond-\theta)
+  \rightsquigarrow\normal(0,2).
+\]
+The pooled statistic has variance $1$ at this point, but its local drift is that of $\mu$, not that of $\theta$; hence it is not regular for $\theta$ in the full model.
+
+\subsection{Formal local asymptotics}
+
+Take a two-parameter local sequence
+\begin{equation}\label{eq:local-sequence}
+  t_n=\frac{h}{\sqrt n},
+  \qquad
+  \theta_n=c_0+\frac{r}{\sqrt n},
+  \qquad
+  \mu_n=c_0+\frac{r-h}{\sqrt n}.
+\end{equation}
+Here $r$ measures movement of the target across the testing boundary, while $h$ is the local nuisance direction.
+
+For the efficient conditional statistic,
+\begin{equation}\label{eq:cond-limit}
+  Z_{\cond,n}
+  :=\frac{\sqrt n(\widehat\theta_\cond-c_0)}{\sqrt2}
+  \rightsquigarrow
+  \normal\!\left(\frac{r}{\sqrt2},1\right).
+\end{equation}
+For the pooled statistic, writing $S_i=2X_i-1$ gives
+\[
+  \bar Y
+  =\mu_n+t_n\bar S+\bar\varepsilon.
+\]
+Because $\bar S=O_P(n^{-1/2})$, the term $\sqrt n\,t_n\bar S=o_P(1)$. Therefore
+\begin{equation}\label{eq:pool-limit}
+  Z_{\pool,n}
+  :=\sqrt n(\bar Y-c_0)
+  \rightsquigarrow
+  \normal(r-h,1).
+\end{equation}
+
+Rejecting for $Z>z_{1-\alpha}$ yields the local power functions
+\begin{align}
+  \pi_\cond(r)
+  &=1-\Phi\!\left(z_{1-\alpha}-\frac{r}{\sqrt2}\right),\label{eq:cond-power}\\
+  \pi_\pool(r,h)
+  &=1-\Phi\!\left(z_{1-\alpha}-(r-h)\right).\label{eq:pool-power}
+\end{align}
+
+\subsection{Restricted level and the power gain}
+
+Suppose the maintained model is restricted to $t\geq0$, so that $h\geq0$ in the local experiment. Every local-null direction satisfies $r\leq0$ and $h\geq0$, and therefore
+\[
+  r-h\leq0.
+\]
+Equation \eqref{eq:pool-limit} then implies
+\[
+  \pi_\pool(r,h)\leq\alpha
+  \qquad(r\leq0,\ h\geq0).
+\]
+The pooled test is thus asymptotically level $\alpha$ over the restricted tangent cone. In fact, it has an exact finite-sample dominance argument: under $H_0$ and $t\geq0$, both conditional means satisfy
+\[
+  \mu+t=\theta\leq c_0,
+  \qquad
+  \mu-t=\theta-2t\leq c_0.
+\]
+Conditional on the realized $X_1,\ldots,X_n$, the average $\bar Y$ is normal with variance $1/n$ and mean at most $c_0$. Hence
+\[
+  \Pp\!\left(\sqrt n(\bar Y-c_0)>z_{1-\alpha}\right)\leq\alpha.
+\]
+
+For $r>0$, the pooled test is more powerful than the efficient conditional test exactly when
+\begin{equation}\label{eq:power-region}
+  r-h>\frac{r}{\sqrt2}
+  \quad\Longleftrightarrow\quad
+  0\leq h<r\left(1-\frac1{\sqrt2}\right).
+\end{equation}
+Thus the variance gain from pooling dominates its local downward bias when $t_n$ is sufficiently small relative to the local departure of $\theta_n$ from the null. For example, at $\alpha=0.05$, $r=2$, and $h=0.2$,
+\[
+  \pi_\cond\approx0.409,
+  \qquad
+  \pi_\pool\approx0.562.
+\]
+
+This does not contradict \eqref{eq:vdv-bound}. In the full model, $h$ may be negative. At the null-boundary direction $r=0$ with $h<0$,
+\[
+  \pi_\pool(0,h)
+  =1-\Phi(z_{1-\alpha}+h)
+  >\alpha.
+\]
+The pooled procedure therefore fails level control over the full local null. It gains power only after the validity domain is reduced from the full tangent space $h\in\R$ to the cone $h\geq0$.
+
+\begin{proposition}[Interpretation of the example]
+The conditional test is locally asymptotically optimal for the full regular $(\mu,t)$ experiment. The pooled test can dominate it within the restricted model $t\geq0$ because the restricted local null is smaller. If $t>0$ is fixed rather than local, the pooled estimator has a fixed downward bias and has zero power against root-$n$ alternatives for $\theta$ near $c_0$; the power gain is a boundary phenomenon driven by $t_n=O(n^{-1/2})$.
+\end{proposition}
+
+\section{Literature on adaptive and direction-specific testing}
+
+There is no single literature using the phrase ``distribution-specific power gain.'' The same idea appears under several optimality and validity frameworks. Table \ref{tab:map} provides a map.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Main testing literatures related to direction- or distribution-specific power.}\label{tab:map}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.25\textwidth} X X@{}}
+\toprule
+\textbf{Strand} & \textbf{What is allowed to vary} & \textbf{Typical power criterion} \\
+\midrule
+Semiparametric efficient testing
+& Infinite-dimensional nuisance distribution; validity retained over the full local null
+& Attain the Gaussian power envelope at every fixed regular direction \\
+
+Locally most powerful / point-optimal testing
+& A selected alternative direction or a weighting over alternatives
+& Maximize directional derivative, point power, or weighted-average power \\
+
+Cone- and order-restricted testing
+& Parameter space or alternative restricted by known inequalities
+& Redirect power into the maintained cone; boundary limits are often nonstandard \\
+
+Adaptive nonparametric testing
+& Unknown smoothness, scale, sparsity, or alternative geometry
+& Achieve minimax separation rates simultaneously over several classes \\
+
+Pretest and post-selection inference
+& Model or statistic selected using the same data
+& Recover valid inference after selection, often with a uniformity or multiplicity cost \\
+
+Power enhancement
+& Combine statistics specialized to different alternative regions
+& Preserve null behavior while enlarging the region of high or consistent power \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Locally most powerful, point-optimal, and weighted-power tests}
+
+The classical Neyman--Pearson framework already makes power depend on a specified alternative \citep{neymanpearson1933}. When the alternative is composite and no UMP test exists, locally most powerful tests optimize the derivative of the power function in a chosen direction, while point-optimal tests maximize power at a selected alternative. Weighted-average-power and maximin criteria spread power over a chosen set of alternatives. \citet{andrewsploberger1994}, for example, derive optimal weighted-average-power tests in nonstandard problems with a nuisance parameter present only under the alternative. This literature treats direction-specific power as an explicit design choice rather than as a contradiction to omnibus efficiency.
+
+\subsection{Order restrictions, tangent cones, and boundary problems}
+
+This is the closest literature to the Bernoulli example. \citet{chernoff1954} showed that likelihood-ratio asymptotics at boundaries reduce to Gaussian projection problems involving local cones. \citet{kudo1963} and \citet{perlman1969} developed multivariate one-sided tests, while \citet{shapiro1985} and \citet{selfliang1987} established influential boundary and inequality-constrained asymptotics. The monographs by \citet{robertsonwrightdykstra1988} and \citet{silvapullesen2005} synthesize order-restricted and cone-constrained inference. \citet{andrews2001} extends nonstandard testing theory to maintained parameter-space boundaries and local alternatives.
+
+The recurring message is geometric: replacing a linear tangent space by a cone changes both the null distribution and the attainable power function. A test tailored to a correct order restriction can be more powerful throughout parts of the restricted alternative, but its guarantees do not extend automatically to distributions violating the restriction.
+
+\subsection{Semiparametric adaptation to nuisance distributions}
+
+In semiparametric statistics, \emph{adaptation} often means estimating a finite-dimensional target as efficiently as if an infinite-dimensional nuisance were known; \citet{bickel1982} is a foundational point-estimation reference. The testing analogue constructs an estimated efficient score, rank statistic, or invariant statistic that attains an oracle local power bound while maintaining validity over a broad nuisance class. \citet{choihallschick1996} characterize AUMP tests in parametric and semiparametric models, and \citet{hallinwerker2003} connect semiparametric efficiency, distribution-freeness, and invariance. The general efficiency machinery is developed systematically by \citet{bickelklaassenritovwellner1993} and \citet{vandervaart1998}.
+
+This notion differs from the Bernoulli example. Successful semiparametric adaptation tries to retain the \emph{full} validity domain and recover the oracle score. The pooled Bernoulli test instead narrows the validity domain to $t\geq0$.
+
+\subsection{Adaptive minimax testing over smoothness and alternative classes}
+
+A second major meaning of adaptive testing comes from nonparametric signal detection and goodness-of-fit testing. The alternative belongs to one of several smoothness, scale, or sparsity classes, and the test seeks near-optimal separation rates without knowing the class in advance. Unlike point estimation, adaptation in testing often entails an unavoidable logarithmic penalty. \citet{spokoiny1996} establishes such an adaptation cost in a wavelet testing problem. Related multiscale and minimax developments include \citet{lepskispokoiny1999}, \citet{dumbgenspokoiny2001}, and \citet{baraud2002}. \citet{horowitzspokoiny2001} develop an adaptive rate-optimal specification test for conditional means, and \citet{fromontlaurent2006} construct finite-level adaptive goodness-of-fit tests over multiple smoothness classes. \citet{ingstersuslina2003} provide a broad treatment of nonparametric Gaussian testing.
+
+Here ``more power in particular directions'' is usually expressed through detection boundaries or minimax separation rates rather than Pitman power at a fixed tangent direction.
+
+\subsection{Pretesting, model selection, and selective validity}
+
+Suppose one estimates the sign or magnitude of $t$ and then chooses between $\widehat\theta_\cond$ and $\widehat\theta_\pool$. This is no longer a prespecified cone test. It is a pretest or post-model-selection procedure, and the local sequences $t_n=h/\sqrt n$ are precisely where model selection remains uncertain. Pointwise oracle behavior away from $t=0$ can coexist with poor uniform size near $t=0$. \citet{leebpotscher2005} emphasize this pointwise-versus-uniform divide. Simultaneous methods such as \citet{berketal2013} recover validity after broad classes of model selection, but pay for that protection through wider intervals or more conservative tests.
+
+Sample splitting can separate model choice from test-statistic noise, but it does not by itself make a directionally invalid test valid for the full model. Full-model validity still requires a test or critical value that protects against the omitted local-null directions.
+
+\subsection{Modern power enhancement and alternative geometry}
+
+High-dimensional testing makes differences between alternative directions especially visible: quadratic statistics favor dense alternatives, while maximum or threshold statistics favor sparse alternatives. Higher criticism is a prominent example \citep{donohojin2004}. \citet{fanliaoyao2015} formalize a power-enhancement principle that adds a component vanishing under the null with high probability but diverging on selected sparse alternatives. \citet{kockpreinerstorfer2019} study when such improvements are possible. These results do not contradict fixed-dimensional AUMP theory: the benchmark test may not be UMP, the dimension changes with $n$, and the relevant alternative geometry differs from the fixed LAN half-space.
+
+\section{Practical conclusions}
+
+\begin{enumerate}
+  \item \textbf{State the validity domain before comparing power.} A direction-specific gain is meaningful only together with the set of null directions on which size is controlled.
+  \item \textbf{Known restrictions are information.} If $t\geq0$ is scientifically credible and prespecified, the pooled Bernoulli test is a valid restricted-model procedure and its local power gain is genuine.
+  \item \textbf{Unknown restrictions create an adaptation problem.} If the sign of $t$ is learned from the same data, pointwise analysis is insufficient; size should be checked uniformly over $t$ in a root-$n$ neighborhood of zero.
+  \item \textbf{The efficient test remains the full-model benchmark.} A procedure that is level $\alpha$ over every full-model local-null direction cannot exceed the van der Vaart envelope along any fixed regular alternative direction.
+  \item \textbf{Different adaptive-testing literatures answer different questions.} Semiparametric adaptation aims for oracle Pitman power with broad validity; nonparametric adaptation targets minimax detection rates; cone testing exploits maintained inequalities; post-selection inference repairs data-driven restriction choice.
+\end{enumerate}
+
+\clearpage
+\begin{thebibliography}{99}
+
+\bibitem[Andrews(2001)]{andrews2001}
+Andrews, D. W. K. (2001).
+Testing when a parameter is on the boundary of the maintained hypothesis.
+\emph{Econometrica} 69(3), 683--734.
+\href{https://doi.org/10.1111/1468-0262.00210}{doi:10.1111/1468-0262.00210}.
+
+\bibitem[Andrews and Ploberger(1994)]{andrewsploberger1994}
+Andrews, D. W. K. and W. Ploberger (1994).
+Optimal tests when a nuisance parameter is present only under the alternative.
+\emph{Econometrica} 62(6), 1383--1414.
+\href{https://doi.org/10.2307/2951753}{doi:10.2307/2951753}.
+
+\bibitem[Baraud(2002)]{baraud2002}
+Baraud, Y. (2002).
+Non-asymptotic minimax rates of testing in signal detection.
+\emph{Bernoulli} 8(5), 577--606.
+
+\bibitem[Berk et al.(2013)Berk, Brown, Buja, Zhang, and Zhao]{berketal2013}
+Berk, R., L. Brown, A. Buja, K. Zhang, and L. Zhao (2013).
+Valid post-selection inference.
+\emph{Annals of Statistics} 41(2), 802--837.
+\href{https://doi.org/10.1214/12-AOS1077}{doi:10.1214/12-AOS1077}.
+
+\bibitem[Bickel(1982)]{bickel1982}
+Bickel, P. J. (1982).
+On adaptive estimation.
+\emph{Annals of Statistics} 10(3), 647--671.
+\href{https://doi.org/10.1214/aos/1176345863}{doi:10.1214/aos/1176345863}.
+
+\bibitem[Bickel et al.(1993)Bickel, Klaassen, Ritov, and Wellner]{bickelklaassenritovwellner1993}
+Bickel, P. J., C. A. J. Klaassen, Y. Ritov, and J. A. Wellner (1993).
+\emph{Efficient and Adaptive Estimation for Semiparametric Models}.
+Johns Hopkins University Press.
+
+\bibitem[Chernoff(1954)]{chernoff1954}
+Chernoff, H. (1954).
+On the distribution of the likelihood ratio.
+\emph{Annals of Mathematical Statistics} 25(3), 573--578.
+\href{https://doi.org/10.1214/aoms/1177728725}{doi:10.1214/aoms/1177728725}.
+
+\bibitem[Choi et al.(1996)Choi, Hall, and Schick]{choihallschick1996}
+Choi, S., W. J. Hall, and A. Schick (1996).
+Asymptotically uniformly most powerful tests in parametric and semiparametric models.
+\emph{Annals of Statistics} 24(2), 841--861.
+\href{https://doi.org/10.1214/aos/1032894469}{doi:10.1214/aos/1032894469}.
+
+\bibitem[Donoho and Jin(2004)]{donohojin2004}
+Donoho, D. and J. Jin (2004).
+Higher criticism for detecting sparse heterogeneous mixtures.
+\emph{Annals of Statistics} 32(3), 962--994.
+\href{https://doi.org/10.1214/009053604000000265}{doi:10.1214/009053604000000265}.
+
+\bibitem[D{\"u}mbgen and Spokoiny(2001)]{dumbgenspokoiny2001}
+D{\"u}mbgen, L. and V. G. Spokoiny (2001).
+Multiscale testing of qualitative hypotheses.
+\emph{Annals of Statistics} 29(1), 124--152.
+\href{https://doi.org/10.1214/aos/996986504}{doi:10.1214/aos/996986504}.
+
+\bibitem[Fan et al.(2015)Fan, Liao, and Yao]{fanliaoyao2015}
+Fan, J., Y. Liao, and J. Yao (2015).
+Power enhancement in high-dimensional cross-sectional tests.
+\emph{Econometrica} 83(4), 1497--1541.
+\href{https://doi.org/10.3982/ECTA12749}{doi:10.3982/ECTA12749}.
+
+\bibitem[Fromont and Laurent(2006)]{fromontlaurent2006}
+Fromont, M. and B. Laurent (2006).
+Adaptive goodness-of-fit tests in a density model.
+\emph{Annals of Statistics} 34(2), 680--720.
+\href{https://doi.org/10.1214/009053606000000119}{doi:10.1214/009053606000000119}.
+
+\bibitem[Hallin and Werker(2003)]{hallinwerker2003}
+Hallin, M. and B. J. M. Werker (2003).
+Semiparametric efficiency, distribution-freeness and invariance.
+\emph{Bernoulli} 9(1), 137--165.
+\href{https://doi.org/10.3150/bj/1068129013}{doi:10.3150/bj/1068129013}.
+
+\bibitem[Horowitz and Spokoiny(2001)]{horowitzspokoiny2001}
+Horowitz, J. L. and V. G. Spokoiny (2001).
+An adaptive, rate-optimal test of a parametric mean-regression model against a nonparametric alternative.
+\emph{Econometrica} 69(3), 599--631.
+\href{https://doi.org/10.1111/1468-0262.00207}{doi:10.1111/1468-0262.00207}.
+
+\bibitem[Ingster and Suslina(2003)]{ingstersuslina2003}
+Ingster, Y. I. and I. A. Suslina (2003).
+\emph{Nonparametric Goodness-of-Fit Testing Under Gaussian Models}.
+Springer.
+
+\bibitem[Kock and Preinerstorfer(2019)]{kockpreinerstorfer2019}
+Kock, A. B. and D. Preinerstorfer (2019).
+Power in high-dimensional testing problems.
+\emph{Econometrica} 87(3), 1055--1069.
+\href{https://doi.org/10.3982/ECTA15844}{doi:10.3982/ECTA15844}.
+
+\bibitem[Kud\^o(1963)]{kudo1963}
+Kud\^o, A. (1963).
+A multivariate analogue of the one-sided test.
+\emph{Biometrika} 50(3/4), 403--418.
+\href{https://doi.org/10.1093/biomet/50.3-4.403}{doi:10.1093/biomet/50.3-4.403}.
+
+\bibitem[Leeb and P{\"o}tscher(2005)]{leebpotscher2005}
+Leeb, H. and B. M. P{\"o}tscher (2005).
+Model selection and inference: Facts and fiction.
+\emph{Econometric Theory} 21(1), 21--59.
+\href{https://doi.org/10.1017/S0266466605050036}{doi:10.1017/S0266466605050036}.
+
+\bibitem[Lepski and Spokoiny(1999)]{lepskispokoiny1999}
+Lepski, O. V. and V. G. Spokoiny (1999).
+Minimax nonparametric hypothesis testing: The case of an inhomogeneous alternative.
+\emph{Bernoulli} 5(2), 333--358.
+\href{https://doi.org/10.2307/3318439}{doi:10.2307/3318439}.
+
+\bibitem[Neyman and Pearson(1933)]{neymanpearson1933}
+Neyman, J. and E. S. Pearson (1933).
+On the problem of the most efficient tests of statistical hypotheses.
+\emph{Philosophical Transactions of the Royal Society A} 231, 289--337.
+\href{https://doi.org/10.1098/rsta.1933.0009}{doi:10.1098/rsta.1933.0009}.
+
+\bibitem[Perlman(1969)]{perlman1969}
+Perlman, M. D. (1969).
+One-sided testing problems in multivariate analysis.
+\emph{Annals of Mathematical Statistics} 40(2), 549--567.
+\href{https://doi.org/10.1214/aoms/1177697723}{doi:10.1214/aoms/1177697723}.
+
+\bibitem[Robertson et al.(1988)Robertson, Wright, and Dykstra]{robertsonwrightdykstra1988}
+Robertson, T., F. T. Wright, and R. L. Dykstra (1988).
+\emph{Order Restricted Statistical Inference}.
+Wiley.
+
+\bibitem[Self and Liang(1987)]{selfliang1987}
+Self, S. G. and K.-Y. Liang (1987).
+Asymptotic properties of maximum likelihood estimators and likelihood ratio tests under nonstandard conditions.
+\emph{Journal of the American Statistical Association} 82(398), 605--610.
+\href{https://doi.org/10.1080/01621459.1987.10478472}{doi:10.1080/01621459.1987.10478472}.
+
+\bibitem[Shapiro(1985)]{shapiro1985}
+Shapiro, A. (1985).
+Asymptotic distribution of test statistics in the analysis of moment structures under inequality constraints.
+\emph{Biometrika} 72(1), 133--144.
+\href{https://doi.org/10.1093/biomet/72.1.133}{doi:10.1093/biomet/72.1.133}.
+
+\bibitem[Silvapulle and Sen(2005)]{silvapullesen2005}
+Silvapulle, M. J. and P. K. Sen (2005).
+\emph{Constrained Statistical Inference: Inequality, Order, and Shape Restrictions}.
+Wiley.
+
+\bibitem[Spokoiny(1996)]{spokoiny1996}
+Spokoiny, V. G. (1996).
+Adaptive hypothesis testing using wavelets.
+\emph{Annals of Statistics} 24(6), 2477--2498.
+\href{https://doi.org/10.1214/aos/1032181163}{doi:10.1214/aos/1032181163}.
+
+\bibitem[van der Vaart(1998)]{vandervaart1998}
+van der Vaart, A. W. (1998).
+\emph{Asymptotic Statistics}.
+Cambridge University Press.
+\href{https://doi.org/10.1017/CBO9780511802256}{doi:10.1017/CBO9780511802256}.
+
+\end{thebibliography}
+
+\end{document}

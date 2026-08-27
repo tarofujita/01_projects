@@ -1,0 +1,17 @@
+[0] Config.pm:308> INFO - This is Biber 2.20
+[0] Config.pm:311> INFO - Logfile is 'build/main.blg'
+[53] biber-darwin:340> INFO - === Thu Aug 27, 2026, 08:20:24
+[66] Biber.pm:420> INFO - Reading 'build/main.bcf'
+[121] Biber.pm:994> INFO - Found 1 citekeys in bib section 0
+[131] Biber.pm:4463> INFO - Processing section 0
+[140] Biber.pm:4654> INFO - Looking for bibtex file '../references/My Library.bib' for section 0
+[158] bibtex.pm:1713> INFO - LaTeX decoding ...
+[501] bibtex.pm:1519> INFO - Found BibTeX data source '../references/My Library.bib'
+[562] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'variable = shifted' with 'variable = non-ignorable'
+[562] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'normalization = NFD' with 'normalization = prenormalized'
+[562] Biber.pm:4283> INFO - Sorting list 'nyt/global//global/global/global' of type 'entry' with template 'nyt' and locale 'en-US'
+[562] Biber.pm:4289> INFO - No sort tailoring available for locale 'en-US'
+[563] bbl.pm:676> INFO - Writing 'build/main.bbl' with encoding 'UTF-8'
+[564] bbl.pm:779> INFO - Output to build/main.bbl
+[564] Biber.pm:131> WARN - ISBN '978-0-511-80225-6 978-0-521-49603-2 978-0-521-78450-4' in entry 'vandervaart2000asymptotic' is invalid - run biber with '--validate_datamodel' for details.
+[564] Biber.pm:133> INFO - WARNINGS: 1

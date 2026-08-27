@@ -1,0 +1,30 @@
+% Theorem environments.
+
+\newtheoremstyle{boldnote}
+  {1ex}{1ex}
+  {\itshape}
+  {}
+  {\bfseries}
+  {}
+  {0.5em}
+  {\thmname{#1}~\thmnumber{#2}\thmnote{ {\normalfont(#3)}}}
+
+\newtheoremstyle{boldnoteupright}
+  {1ex}{1ex}
+  {\normalfont}
+  {}
+  {\bfseries}
+  {}
+  {0.5em}
+  {\thmname{#1}~\thmnumber{#2}\thmnote{ {\normalfont(#3)}}}
+
+\theoremstyle{boldnote}
+\newtheorem{assumption}{Assumption}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+
+\theoremstyle{boldnoteupright}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\newtheorem{remark}{Remark}

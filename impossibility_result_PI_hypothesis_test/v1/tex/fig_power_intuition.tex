@@ -1,0 +1,75 @@
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=2.20cm,y=1.72cm,font=\normalsize]
+    % Horizontal unit = pictured \sigma_{\mathrm{SL}}: the peak-to-inflection
+    % distance of the sharp-bound density. The conservative SD is a fraction
+    % of that same unit. The cutoff is z_{1-\alpha} of the panel's own SD
+    % to the right of c_0.
+    \def\czero{-0.12}
+    \def\thetaCL{0.22}
+    \def\thetaSL{0.50}
+    \def\sigmaSL{1}
+    \def\sigmaCL{0.14}
+    \pgfmathsetmacro{\zalpha}{1.644853626951}
+    \def\xmin{-2.30}
+    \def\xmax{3.05}
+    \def\ymax{2.50}
+    \pgfmathsetmacro{\xlen}{\xmax-\xmin}
+
+    \newcommand{\axlabel}[3]{%
+        \draw[black] ({#1-\xmin},0.10) -- ({#1-\xmin},0);
+        \node[anchor=#3,inner sep=1pt,text=black]
+            at ({#1-\xmin},-0.26) {#2};
+    }
+
+    \newcommand{\powerpanel}[8]{%
+        % #1 y-shift, #2 mean, #3 sigma, #4 vline x, #5 index, #6 title,
+        % #7 x-offset of the arrow start from the cutoff, #8 label anchor
+        \begin{scope}[shift={(0,#1)}]
+            \pgfmathsetmacro{\qcut}{\czero+\zalpha*(#3)}
+            \pgfmathsetmacro{\qdens}{\ymax*exp(-0.5*((\qcut-(#2))/#3)^2)}
+            \pgfmathsetmacro{\midh}{0.5*\qdens}
+
+            \path[fill=blue!18]
+                ({\qcut-\xmin},0)
+                -- plot[domain=\qcut:\xmax,samples=120]
+                    ({\x-\xmin},{\ymax*exp(-0.5*((\x-(#2))/#3)^2)})
+                -- ({\xmax-\xmin},0) -- cycle;
+            \draw[very thick,black]
+                plot[domain=\xmin:\xmax,samples=200]
+                    ({\x-\xmin},{\ymax*exp(-0.5*((\x-(#2))/#3)^2)});
+            \draw[->,black] (0,0) -- ({\xlen+0.12},0);
+
+            \draw[black,semithick]
+                ({#4-\xmin},0) -- ({#4-\xmin},\ymax);
+
+            \axlabel{\thetaCL}{$\theta_{\mathrm{CL}}$}{base}
+            \axlabel{\thetaSL}{$\theta_{\mathrm{SL}}$}{base west}
+            \axlabel{\czero}{$c_0$}{base east}
+
+            \node[font=\normalsize\bfseries,text=black]
+                at ({0.5*\xlen},{\ymax+0.38}) {#6};
+
+            \draw[blue!70!black,thin]
+                ({\qcut-\xmin},0) -- ({\qcut-\xmin},\qdens);
+            \draw[blue!70!black,thick,-{Stealth[length=1.8mm]}]
+                ({\qcut-\xmin+(#7)},{\midh+0.22})
+                -- ({\qcut-\xmin},{\midh});
+            \node[anchor=#8,inner sep=1pt,text=blue!70!black]
+                at ({\qcut-\xmin+(#7)},{\midh+0.38})
+                {$c_0+z_{1-\alpha}\,s_{\mathrm{#5}}$};
+        \end{scope}%
+    }
+
+    \powerpanel{3.70}{\thetaSL}{\sigmaSL}{\thetaSL}{SL}{Sharp-bound test}
+        {0.48}{west}
+    \powerpanel{0.00}{\thetaCL}{\sigmaCL}{\thetaCL}{CL}{Conservative-bound test}
+        {-0.48}{east}
+\end{tikzpicture}
+\caption{Intuition for a possible power gain of a conservative-bound-based
+test. Here $s_j=\sigma_j/\sqrt n$ is the standard error of
+$\widehat\theta_j$ for $j\in\{\mathrm{SL},\mathrm{CL}\}$, so the test rejects
+once the estimate exceeds $c_0+z_{1-\alpha}s_j$. The shaded area is the
+resulting rejection probability, i.e., the power. Although $\theta_{\mathrm{CL}}$ is conservative, its estimator is drawn with a smaller standard error, producing a larger power for this particular $c_0$.}
+\label{fig:power-intuition}
+\end{figure}

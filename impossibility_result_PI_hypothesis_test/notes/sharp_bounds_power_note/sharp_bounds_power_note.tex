@@ -1,0 +1,469 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\M}{\mathcal M}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\CL}{\mathrm{CL}}
+\newcommand{\IF}{\mathrm{IF}}
+\newcommand{\avar}{\operatorname{AVar}}
+\newcommand{\normal}{\mathcal N}
+\newcommand{\phin}{\varphi}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\setlist[itemize]{leftmargin=1.5em,itemsep=0.2em,topsep=0.25em}
+\setlist[enumerate]{leftmargin=1.7em,itemsep=0.2em,topsep=0.25em}
+
+\title{Sharp Bounds, Conservative Bounds, and Power\\
+\large A Concise Technical Note}
+\author{}
+\date{Draft: August 22, 2026}
+
+\begin{document}
+\maketitle
+\vspace{-2.5em}
+
+\begin{abstract}
+This note compares one-sided tests based on sharp and conservative lower identification bounds. Smooth ordering has a strong implication: at an interior equivalence point the two bounds have the same pathwise derivative, efficient influence function, and efficient variance. The efficient sharp-bound test is uniformly most powerful in the first-order Gaussian limit experiment and hence locally asymptotically uniformly most powerful (LAUMP). This does not imply finite-sample or higher-order optimality. A curved bivariate Gaussian experiment gives an explicit counterexample: after both tests are calibrated to the same composite-null size, the conservative-bound test has an order $n^{-1/2}$ power advantage along some local alternatives. Thus population sharpness determines first-order local power, but not necessarily higher-order power.
+\end{abstract}
+
+\section{Setup and question}
+
+Let $P$ denote the observed-data distribution and let $\Q(P)$ be the collection of latent or structural distributions compatible with the maintained model. For a scalar structural parameter $\theta(Q)$, define the sharp lower bound
+\[
+  \theta_{\SL}(P)=\inf_{Q\in\Q(P)}\theta(Q).
+\]
+Let $\Q'(P)\supseteq\Q(P)$ be an outer relaxation and define the conservative lower bound
+\[
+  \theta_{\CL}(P)=\inf_{Q\in\Q'(P)}\theta(Q).
+\]
+Then
+\[
+  \theta_{\CL}(P)\leq \theta_{\SL}(P),
+  \qquad
+  \Delta(P):=\theta_{\SL}(P)-\theta_{\CL}(P)\geq0.
+\]
+The identified sets may be written as $[\theta_{\SL}(P),\infty)$ and $[\theta_{\CL}(P),\infty)$. The second is larger and therefore conservative in the identification sense.
+
+We study
+\begin{equation}\label{eq:hypothesis}
+  H_0:\theta_{\SL}(P)\leq0
+  \qquad\text{against}\qquad
+  H_1:\theta_{\SL}(P)>0.
+\end{equation}
+For $j\in\{\SL,\CL\}$, a one-sided Wald test is
+\begin{equation}\label{eq:wald}
+  \phi_{j,n}
+  =\1\!\left\{
+     \frac{\sqrt n\,\widehat\theta_j}{\widehat\sigma_j}
+     >c_{j,n}
+   \right\}.
+\end{equation}
+The usual first-order choice is $c_{j,n}=z_{1-\alpha}$. Because $\theta_{\CL}\leq\theta_{\SL}$, a valid test of $\theta_{\CL}\leq0$ is also valid for \eqref{eq:hypothesis}. The word ``conservative'' here describes the population bound; it does not by itself determine the finite-sample size of \eqref{eq:wald}.
+
+The question is whether there can be a distribution $P$ at which
+\[
+  \E_P[\phi_{\CL,n}]>\E_P[\phi_{\SL,n}],
+\]
+while both tests satisfy the same level-$\alpha$ requirement. This is a pointwise power comparison: power at $P$ is already the rejection probability averaged over repeated samples from $P$. It does not require one rejection region to contain the other.
+
+\subsection*{Regularity conditions}
+
+The general results use the following conditions locally at a distribution $P_0$.
+
+\begin{enumerate}
+  \item The observed-data model $\M$ is dominated and differentiable in quadratic mean. Its regular local experiments are LAN with tangent space $\mathcal T(P_0)$.
+  \item Both bounds are pathwise differentiable. We write their efficient influence functions as $\dot\theta_j(Z;P_0)$, so that for a score $g\in\mathcal T(P_0)$,
+  \[
+    D\theta_{j,P_0}[g]
+    =\E_{P_0}[\dot\theta_j(Z;P_0)g(Z)].
+  \]
+  \item The estimators are regular and asymptotically linear. When efficiency is invoked,
+  \[
+    \sqrt n(\widehat\theta_j-\theta_j(P))
+    =\frac1{\sqrt n}\sum_{i=1}^n\dot\theta_j(Z_i;P)+o_P(1),
+    \qquad
+    \sigma_j^2(P)=\E_P[\dot\theta_j(Z;P)^2].
+  \]
+  \item Equivalence points are interior relative to two-sided regular submodels, the efficient variances are positive, and the tests obey uniform local size control.
+\end{enumerate}
+
+Regularity alone does not make an arbitrary sharp-bound estimator optimal. Efficiency is required for the sharp Wald test to attain the semiparametric power envelope.
+
+\section{Geometry of the equivalence set}
+
+Define the equivalence set
+\[
+  \mathcal E=\{P\in\M:\theta_{\SL}(P)=\theta_{\CL}(P)\}
+  =\{P\in\M:\Delta(P)=0\}.
+\]
+
+\begin{theorem}[Tangency at equivalence]\label{thm:equivalence}
+Suppose $P_0\in\mathcal E$ is an interior point of a smooth model and both bounds are pathwise differentiable at $P_0$. Then
+\[
+  D\theta_{\SL,P_0}[g]=D\theta_{\CL,P_0}[g]
+  \qquad\text{for every }g\in\mathcal T(P_0).
+\]
+Consequently,
+\[
+  \dot\theta_{\SL}(\cdot;P_0)
+  =\dot\theta_{\CL}(\cdot;P_0),
+  \qquad
+  \sigma_{\SL}^2(P_0)=\sigma_{\CL}^2(P_0).
+\]
+\end{theorem}
+
+\begin{proof}
+Along any two-sided regular submodel $P_t$ through $P_0$, the differentiable function $t\mapsto\Delta(P_t)$ is nonnegative and equals zero at $t=0$. Hence it has derivative zero at $0$. Thus the pathwise derivatives of the bounds agree in every tangent direction. Uniqueness of the canonical gradient gives equality of the efficient influence functions and variances.
+\end{proof}
+
+The interior and two-sided qualifications matter. If equivalence occurs only on a boundary or in a tangent cone, a nonnegative gap may have a nonzero one-sided derivative and the influence functions need not coincide.
+
+\begin{corollary}[First-order equivalence]\label{cor:firstorder}
+Under the assumptions of Theorem~\ref{thm:equivalence}, efficient sharp and conservative Wald statistics are asymptotically equivalent under contiguous sequences through $P_0$:
+\[
+  T_{\SL,n}-T_{\CL,n}=o_{P_{n,g}}(1).
+\]
+Their first-order local rejection probabilities are therefore identical.
+\end{corollary}
+
+\section{First-order local power and LAUMP}
+
+Fix a sharp-null boundary point $P_0$ satisfying $\theta_{\SL}(P_0)=0$. Consider a regular local sequence $P_{n,g}$ with
+\[
+  \theta_{\SL}(P_{n,g})
+  =\frac{D\theta_{\SL,P_0}[g]}{\sqrt n}+o(n^{-1/2}).
+\]
+
+\begin{theorem}[First-order dominance and LAUMP]\label{thm:laump}
+Suppose the regularity conditions in Section 1 hold.
+
+\begin{enumerate}[label=(\roman*)]
+  \item If $\Delta(P_0)>0$, then the conservative-bound Wald statistic converges to $-\infty$ under every contiguous alternative through $P_0$. Its local power converges to zero.
+  \item If $\Delta(P_0)=0$, the efficient sharp and conservative tests have common limiting power
+  \begin{equation}\label{eq:pitmanpower}
+    1-\Phi\!\left(
+      z_{1-\alpha}
+      -\frac{D\theta_{\SL,P_0}[g]}{\sigma_{\SL}(P_0)}
+    \right).
+  \end{equation}
+  \item If the LAN limit is the regular Gaussian shift experiment for the codimension-one hypothesis $D\theta_{\SL,P_0}[g]\leq0$, the efficient sharp-bound test is LAUMP among regular locally asymptotically level-$\alpha$ tests.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+If $\Delta(P_0)>0$, then $\theta_{\CL}(P_{n,g})=-\Delta(P_0)+O(n^{-1/2})$, which proves (i). At equivalence, Theorem~\ref{thm:equivalence} and Le Cam's third lemma give the common normal limit and \eqref{eq:pitmanpower}.
+
+For (iii), LAN reduces the local experiment to a Gaussian shift. Its efficient scalar component is $N(\eta,1)$ with
+\[
+  \eta=D\theta_{\SL,P_0}[g]/\sigma_{\SL}(P_0).
+\]
+The one-sided test $\1\{Z>z_{1-\alpha}\}$ is UMP in this limit experiment by the Neyman--Pearson lemma and monotone likelihood ratio. The asymptotic representation theorem transfers its power envelope to the original experiments. See Chapter 15, especially Theorem 15.4 and Addendum 15.5, of \citet{vandervaart1998}.
+\end{proof}
+
+Theorem~\ref{thm:laump} is a first-order statement. It does not say that the sharp test is finite-sample UMP, nor that it is optimal at order $n^{-1/2}$ beyond its common limiting power. A reversal can only matter near both
+\[
+  \{P:\Delta(P)=0\}
+  \qquad\text{and}\qquad
+  \{P:\theta_{\SL}(P)=0\}.
+\]
+Away from equivalence the conservative population slack dominates; away from the testing boundary both powers converge to zero or one.
+
+The scalar normal-mean experiment is a useful warning. If $W_i\sim\normal(m,1)$ and the sharp null is $m\leq0$, the usual one-sided test is already finite-sample UMP. Replacing $m$ by a conservative bound such as $m-Km^2$ cannot produce an equal-size power improvement. A genuine higher-order reversal therefore requires additional geometry---in the example below, a nuisance mean and a curved null boundary.
+
+\section{The higher-order comparison}
+
+Let $P_t$ be a smooth path through the intersection of the equivalence set and testing boundary. Write
+\begin{align*}
+  \theta_j(P_t)&=at+\tfrac12b_jt^2+o(t^2),\\
+  \sigma_j(P_t)&=\sigma+d_jt+o(t),
+  \qquad j\in\{\SL,\CL\}.
+\end{align*}
+Theorem~\ref{thm:equivalence} forces the common coefficients $a$ and $\sigma$. Ordering implies $b_{\SL}-b_{\CL}\geq0$ along a two-sided scalar path. At $t=h/\sqrt n$,
+\begin{align}\label{eq:ncpdifference}
+  \frac{\sqrt n\,\theta_{\CL}(P_t)}{\sigma_{\CL}(P_t)}
+  -\frac{\sqrt n\,\theta_{\SL}(P_t)}{\sigma_{\SL}(P_t)}
+  =\frac{h^2}{\sqrt n}
+  \left\{
+    \frac{b_{\CL}-b_{\SL}}{2\sigma}
+    -\frac{a(d_{\CL}-d_{\SL})}{\sigma^2}
+  \right\}
+  +o(n^{-1/2}).
+\end{align}
+The first term is the conservative bound's tightness loss. The second is its potential variance gain. Equation \eqref{eq:ncpdifference} is suggestive but is not yet a power theorem. A valid order-$n^{-1/2}$ comparison must also include estimator bias, skewness, studentization, and critical-value corrections that enforce the same size requirement.
+
+Suppose these corrections yield
+\[
+  \Pp_{P_{n,g}}(\phi_{\CL,n}=1)
+  -\Pp_{P_{n,g}}(\phi_{\SL,n}=1)
+  =\frac{A(P_0,g)}{\sqrt n}+o(n^{-1/2}).
+\]
+If $A(P_0,g)>0$ while both tests control size through this order, the conservative test has greater pointwise higher-order power. This is compatible with LAUMP because the difference converges to zero.
+
+\section{A smooth Gaussian reversal}
+
+This section constructs an explicit regular example in which the size-corrected coefficient is positive.
+
+\subsection{Bounds, estimators, and equivalence}
+
+Let
+\begin{equation}\label{eq:gaussianmodel}
+  (X_i,Y_i)\stackrel{\mathrm{iid}}{\sim}
+  \normal\!\left(
+    \begin{pmatrix}\mu\\ \nu\end{pmatrix},
+    \begin{pmatrix}1&\rho\\ \rho&1\end{pmatrix}
+  \right),
+  \qquad 0<\rho<1.
+\end{equation}
+For $\kappa,K>0$, define
+\begin{equation}\label{eq:gaussianbounds}
+  \theta_{\SL}(\mu,\nu)=\mu-\kappa\nu^2,
+  \qquad
+  \theta_{\CL}(\mu,\nu)=\mu-(\kappa+K)\nu^2.
+\end{equation}
+For an explicit partial-identification interpretation, let $\beta$ be a latent structural scalar. Suppose the maintained assumptions imply
+\[
+  \beta\in[\mu-\kappa\nu^2,\infty),
+\]
+whereas relaxing one assumption expands the identified set to
+\[
+  \beta\in[\mu-(\kappa+K)\nu^2,\infty).
+\]
+The observed distribution identifies $(\mu,\nu)$ but not $\beta$ within either interval. Thus \eqref{eq:gaussianbounds} are, by construction, the sharp and conservative lower endpoints. Their difference is $K\nu^2$, so the equivalence set is $\{\nu=0\}$ and $(\mu,\nu)=(0,0)$ is also on the testing boundary.
+
+For a generic $\lambda$, let
+\begin{align}
+  \widehat\theta_\lambda
+  &=\overline X-\lambda\left(\overline Y^2-\frac1n\right),\label{eq:lambdaest}\\
+  \widehat V_\lambda
+  &=1+4\lambda^2\overline Y^2-4\lambda\rho\overline Y,\label{eq:lambdavar}\\
+  T_{\lambda,n}
+  &=\frac{\sqrt n\,\widehat\theta_\lambda}{\sqrt{\widehat V_\lambda}}.
+\end{align}
+The $1/n$ term removes the exact quadratic plug-in bias. The sharp and conservative choices are $\lambda_{\SL}=\kappa$ and $\lambda_{\CL}=\kappa+K$. Their efficient influence functions are
+\[
+  \dot\theta_\lambda
+  =(X-\mu)-2\lambda\nu(Y-\nu),
+\]
+with variance
+\begin{equation}\label{eq:Vlambda}
+  V_\lambda(\nu)
+  =1+4\lambda^2\nu^2-4\lambda\rho\nu.
+\end{equation}
+At $\nu=0$ the influence functions and variances coincide, while
+\[
+  V'_{\CL}(0)-V'_{\SL}(0)=-4K\rho<0.
+\]
+Thus the conservative estimator's variance initially falls faster away from equivalence.
+
+\subsection{Exact size calibration and higher-order power}
+
+For each test, choose a critical value against the common sharp null:
+\begin{equation}\label{eq:exactcritical}
+  \sup_{\mu-\kappa\nu^2\leq0}
+  \Pp_{\mu,\nu}\{T_{\lambda,n}>c_{\lambda,n}\}
+  =\alpha.
+\end{equation}
+This calibration prevents a nominal power gain from being an order-$n^{-1/2}$ size distortion.
+
+Let $z=z_{1-\alpha}$ and $B_z=1+z^2$. The Gaussian structure makes the higher-order terms explicit.
+
+\begin{proposition}[Higher-order reversal]\label{prop:gaussianreversal}
+In \eqref{eq:gaussianmodel}--\eqref{eq:exactcritical},
+\begin{align}
+  c_{\SL,n}
+  &=z+\frac{q_{\SL}}{\sqrt n}+o(n^{-1/2}),
+  &q_{\SL}
+  &=\frac{2\kappa B_z}{3\sqrt{3}\sqrt{1-\rho^2}},\label{eq:qS}\\
+  c_{\CL,n}
+  &=z+\frac{q_{\CL}}{\sqrt n}+o(n^{-1/2}),
+  &q_{\CL}
+  &=(\kappa+K)\rho^2B_z.\label{eq:qC}
+\end{align}
+Consider the local alternative
+\begin{equation}\label{eq:localgaussian}
+  \nu_n=\frac{h}{\sqrt n},
+  \qquad
+  \mu_n=\frac{\delta}{\sqrt n}+\frac{\kappa h^2}{n},
+  \qquad \delta>0.
+\end{equation}
+Then
+\[
+  \theta_{\SL}(P_n)=\frac{\delta}{\sqrt n},
+  \qquad
+  \theta_{\CL}(P_n)=\frac{\delta}{\sqrt n}-\frac{Kh^2}{n},
+\]
+and
+\begin{equation}\label{eq:powerdifference}
+  \Pp_{P_n}(\phi_{\CL,n}=1)-\Pp_{P_n}(\phi_{\SL,n}=1)
+  =\frac{\phin(z-\delta)}{\sqrt n}
+   \left[
+     q_{\SL}-\kappa\rho^2B_z-K(h-\rho\delta)^2
+   \right]
+  +o(n^{-1/2}).
+\end{equation}
+In particular, whenever the bracketed term is positive, the conservative-bound test has greater pointwise power for all sufficiently large $n$, although both tests have the same limiting Pitman power.
+\end{proposition}
+
+The bracket can be positive. Indeed,
+\[
+  q_{\SL}-\kappa\rho^2B_z
+  =\kappa B_z
+  \left\{
+    \frac{2}{3\sqrt3\sqrt{1-\rho^2}}-\rho^2
+  \right\}\geq0,
+\]
+with equality only at $\rho^2=2/3$. For $\rho^2\neq2/3$, choosing $h$ close to $\rho\delta$ makes \eqref{eq:powerdifference} strictly positive.
+
+\begin{proof}[Proof sketch]
+Under the sharp null, rejection probabilities are increasing in $\mu$, so size binds on $\mu=\kappa\nu^2$. For the sharp statistic, a second-order expansion around a fixed $\nu$ gives the critical-value correction
+\[
+  q_{\SL}(\nu)
+  =\frac{\kappa B_z(\rho-2\kappa\nu)^2}
+  {\{1+4\kappa^2\nu^2-4\kappa\rho\nu\}^{3/2}}.
+\]
+Writing $x=\rho-2\kappa\nu$ reduces its maximization to that of
+\[
+  \frac{x^2}{(1-\rho^2+x^2)^{3/2}},
+\]
+whose maximum gives \eqref{eq:qS}. For the conservative statistic, every fixed $\nu\neq0$ has negative population slack $-K\nu^2$ and cannot be least favorable. Setting $\nu=h/\sqrt n$ gives correction
+\[
+  -Kh^2+(\kappa+K)\rho^2B_z,
+\]
+which is maximized at $h=0$ and yields \eqref{eq:qC}. Expanding rejection probability under \eqref{eq:localgaussian} and conditioning on the leading Gaussian statistic yields \eqref{eq:powerdifference}. Appendix~\ref{app:expansion} records the algebra.
+\end{proof}
+
+The mechanism has two parts. First, the conservative bound loses only $Kh^2/n$ along \eqref{eq:localgaussian}. Second, away from equivalence it is strictly negative under the sharp null, so its size binds near equivalence rather than at the nuisance configurations that determine the sharp test's larger second-order critical value. The conservative statistic also has the steeper favorable variance derivative shown after \eqref{eq:Vlambda}.
+
+\subsection{Numerical illustration}
+
+Set $\alpha=0.05$, $\kappa=0.25$, $K=0.10$, $\rho=0.99$, $\delta=1.5$, and $h=2$. For each $n$, the critical values in \eqref{eq:exactcritical} were computed by deterministic Gaussian quadrature, maximizing rejection probability over the entire sharp-null boundary. Thus both reported tests have size $0.05$ by construction.
+
+\begin{table}[ht]
+\centering
+\caption{Exact-null calibration and power along the local sequence}
+\label{tab:numerical}
+\small
+\begin{tabular}{rrrrrrrr}
+\toprule
+$n$ & $\theta_{\SL}$ & $\theta_{\CL}$ & $c_{\SL,n}$ & $c_{\CL,n}$
+& Power$_{\SL}$ & Power$_{\CL}$ & Difference \\
+\midrule
+25  & 0.300 & 0.284 & 2.277 & 2.007 & 0.391 & 0.514 & 0.123 \\
+100 & 0.150 & 0.146 & 1.931 & 1.790 & 0.414 & 0.480 & 0.067 \\
+400 & 0.075 & 0.074 & 1.780 & 1.712 & 0.428 & 0.461 & 0.033 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The common limiting power is
+\[
+  1-\Phi(z_{0.95}-1.5)\approx0.442.
+\]
+The conservative advantage shrinks at the predicted $n^{-1/2}$ rate. This is exactly what first-order LAUMP permits: the conservative test can be better at every finite $n$ along the sequence while the difference disappears in the Gaussian limit.
+
+\section{Interpretation}
+
+The results support three distinct statements.
+
+\begin{enumerate}
+  \item \emph{Population sharpness.} The sharp bound is always at least as tight as the conservative bound.
+  \item \emph{First-order testing optimality.} Under smooth LAN regularity, an efficient sharp-bound test attains the UMP power envelope in the Gaussian limit experiment. A conservative test either loses away from equivalence or ties at equivalence.
+  \item \emph{Higher-order non-dominance.} In the original experiment, a conservative-bound test may have greater pointwise power after equal size calibration. Such a gain is localized near the equivalence set and testing boundary and is asymptotically smaller than first order.
+\end{enumerate}
+
+This is not the generic claim that an ``unbiased estimator is more powerful than a biased estimator.'' Both estimators are regular for their own population targets. The comparison combines identification slack, sampling variance, nuisance-dependent size calibration, and the geometry of the null.
+
+Confidence-endpoint comparisons are related but distinct. If $L_j$ denotes a lower confidence endpoint, then power at threshold $c$ is $\Pp_P(L_j>c)$. A larger mean $\E_P[L_j]$ need not imply greater power at the particular threshold $c=0$. Expected endpoints can instead be interpreted through integrated rejection probabilities over a specified distribution of thresholds, following the confidence-set/testing duality emphasized by \citet{pratt1961}. Proposition~\ref{prop:gaussianreversal} directly compares rejection probabilities at the fixed threshold and therefore does not rely on that alternative criterion.
+
+\section{Literature}
+
+\paragraph{Testing and confidence procedures.}
+The classical benchmark is the Neyman--Pearson theory of most powerful tests \citep{neymanpearson1933}; \citet{lehmannromano2005} give a modern comprehensive treatment of UMP tests, similarity, unbiasedness, and power. The relation between confidence-set length and probabilities of covering false values is developed by \citet{pratt1961}. Weighted-average power is a standard decision criterion when uniform pointwise optimality is unavailable; an influential econometric example is \citet{andrewsploberger1994}. Higher-order expansions, including Cornish--Fisher corrections of the kind used in Section 5, are treated systematically by \citet{ghosh1994}.
+
+\paragraph{LAN and power envelopes.}
+The limits-of-experiments approach is developed by \citet{lecamyang2000}. Chapters 7 and 9 of \citet{vandervaart1998} cover LAN and convergence of experiments; Chapter 15 shows how UMP tests in Gaussian limit experiments bound the local power of tests in the original experiments; and Chapter 25 develops the semiparametric tangent-space and efficient-influence-function machinery used here. Theorem~\ref{thm:laump} is a direct application of this theory after the equivalence geometry has identified the common canonical gradient.
+
+\paragraph{Inference under partial identification.}
+Foundational references include \citet{manski2003}, \citet{imbensmanski2004}, and \citet{stoye2009}. General confidence regions for identified sets and criterion-function models are developed by \citet{chernozhukovhongtamer2007} and \citet{romanoshaikh2010}. Moment-inequality methods explicitly study uniform size and power, notably generalized moment selection in \citet{andrewssoares2010}. Important specialized frameworks include intersection-bound inference \citep{chernozhukovleerosen2013} and calibrated projection \citep{kaidomolinaristoye2019}. Broad reviews are provided by \citet{tamer2010} and \citet{molinari2020}.
+
+Recent work connects this literature to the present question from two directions. \citet{jileispector2024} construct model-agnostic covariate-assisted bounds and use joint multiplier-bootstrap calibration to select among candidate models while preserving validity. \citet{freeman2026} studies local-power losses from honest or bias-aware confidence intervals and describes partial identification as a limiting case. The present note isolates a different smooth comparison: two regular lower-bound functionals, their tangency at equivalence, and the distinction between first-order LAUMP and higher-order pointwise power.
+
+\paragraph{Decision theory under partial identification.}
+The decision perspective is central to \citet{manski2007} and reviewed by \citet{stoye2012}. Recent contributions derive optimal or minimax-regret rules when payoffs are partially identified \citep{christensenmoonschorfheide2022,montielqiuestoye2023}. These papers emphasize that sharpness of an identified set and optimality of a statistical decision rule are different concepts. The present testing problem is narrower, but its higher-order reversal is another instance of that distinction.
+
+\section{Conclusion}
+
+Smooth sharpness has a precise first-order implication. At equivalence, sharp and conservative bounds are tangent and have the same efficient influence function; away from equivalence, conservative population slack destroys root-$n$ local power. LAN and Neyman--Pearson theory therefore make the efficient sharp test LAUMP. Nevertheless, LAUMP is not finite-sample or second-order UMP. The curved Gaussian example shows that, after common-null size calibration, a conservative-bound test can have a positive order-$n^{-1/2}$ pointwise power advantage. The reversal is real but localized and vanishes in the first-order limit.
+
+\appendix
+\section{Algebra for the Gaussian power expansion}\label{app:expansion}
+
+Let $\lambda$ equal $\kappa$ or $\kappa+K$, and write
+\[
+  \overline X=\mu+\frac{\varepsilon_x}{\sqrt n},
+  \qquad
+  \overline Y=\nu+\frac{\varepsilon_y}{\sqrt n},
+  \qquad
+  (\varepsilon_x,\varepsilon_y)\sim\normal(0,\Sigma).
+\]
+Under the local sequence \eqref{eq:localgaussian}, expansion of \eqref{eq:lambdaest}--\eqref{eq:lambdavar} gives
+\[
+  T_{\lambda,n}
+  =\delta+\varepsilon_x+\frac{B_\lambda}{\sqrt n}+o_P(n^{-1/2}),
+\]
+where
+\[
+  B_\lambda
+  =\kappa h^2-\lambda\{(h+\varepsilon_y)^2-1\}
+   +2\lambda\rho(h+\varepsilon_y)(\delta+\varepsilon_x).
+\]
+At the leading rejection boundary $\delta+\varepsilon_x=z$, normal conditioning gives
+\begin{align*}
+  m_\lambda(\delta,h)
+  &:=\E[B_\lambda\mid \delta+\varepsilon_x=z]\\
+  &=(\kappa-\lambda)h^2
+    +2\lambda\rho h\delta
+    +\lambda\rho^2(1+z^2-\delta^2).
+\end{align*}
+If $c_{\lambda,n}=z+q_\lambda/\sqrt n+o(n^{-1/2})$, differentiation of the Gaussian tail yields
+\[
+  \Pp_{P_n}(T_{\lambda,n}>c_{\lambda,n})
+  =1-\Phi(z-\delta)
+   +\frac{\phin(z-\delta)}{\sqrt n}
+    \{m_\lambda(\delta,h)-q_\lambda\}
+   +o(n^{-1/2}).
+\]
+Using \eqref{eq:qS}--\eqref{eq:qC} and subtracting the sharp expression from the conservative expression gives
+\[
+  \{m_{\kappa+K}-q_{\CL}\}-\{m_\kappa-q_{\SL}\}
+  =q_{\SL}-\kappa\rho^2(1+z^2)-K(h-\rho\delta)^2,
+\]
+which proves \eqref{eq:powerdifference}.
+
+\bibliographystyle{plainnat}
+\small
+\bibliography{sharp_bounds_power_note}
+
+\end{document}

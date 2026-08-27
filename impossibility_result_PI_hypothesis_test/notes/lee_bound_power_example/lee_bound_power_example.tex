@@ -1,0 +1,236 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{microtype}
+\usepackage{lmodern}
+
+\definecolor{accent}{RGB}{36,82,120}
+\definecolor{soft}{RGB}{242,247,250}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist[itemize]{leftmargin=1.4em,itemsep=0.2em,topsep=0.25em}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=0.2em,topsep=0.25em}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\LS}{L_{\mathrm S}}
+\newcommand{\LC}{L_{\mathrm C}}
+
+\title{\vspace{-2.5em}\textcolor{accent}{\bfseries Covariate-Assisted Lee Bounds}\\[0.25em]
+\large A regular interior example for sharp-versus-conservative power}
+\author{}
+\date{August 2026}
+
+\begin{document}
+\maketitle
+\vspace{-2.2em}
+
+\begin{center}
+\colorbox{soft}{\parbox{0.92\textwidth}{
+\textbf{Purpose.} Construct a transparent Lee-bound example in which the covariate-assisted lower bound is sharp, the pooled lower bound is conservative, both are regular, and the two bounds meet at an interior data-generating process. Near that equivalence point, the conservative estimator can have lower variance and therefore higher power.
+}}
+\end{center}
+
+\section{Lee trimming with and without a covariate}
+
+Let $S(d)$ indicate whether the outcome would be observed under treatment $d$. Assume randomized treatment and monotone selection,
+\begin{equation}
+S(1)\geq S(0)\quad\text{almost surely}.
+\end{equation}
+The target is the treatment effect among always-observed units,
+\begin{equation}
+\theta=\E\!\left[Y(1)-Y(0)\mid S(0)=1\right].
+\end{equation}
+
+Write $r_d(x)=\Prb\{S(d)=1\mid X=x\}$ and
+\begin{equation}
+p(x)=\frac{r_0(x)}{r_1(x)}.
+\end{equation}
+Among treated respondents with $X=x$, the always-observed units comprise a fraction $p(x)$. The worst case for their treated mean assigns always-observed status to the bottom $p(x)$ fraction. If $Q_1(u\mid x)$ is the treated-respondent quantile function, define
+\begin{equation}
+m_1^L(x)=\frac{1}{p(x)}\int_0^{p(x)}Q_1(u\mid x)\,du,
+\qquad
+m_0(x)=\E[Y\mid D=0,S=1,X=x].
+\end{equation}
+The covariate-assisted sharp lower bound is
+\begin{equation}
+\LS=\E\!\left[m_1^L(X)-m_0(X)\mid S(0)=1\right].
+\end{equation}
+
+Ignoring $X$ gives the pooled trimming fraction
+\begin{equation}
+\bar p=\frac{\Prb(S=1\mid D=0)}{\Prb(S=1\mid D=1)}
+\end{equation}
+and a pooled lower bound $\LC$ formed by retaining the bottom $\bar p$ fraction of all treated respondents. Under the maintained covariate model,
+\begin{equation}
+\LC\leq\LS\leq\theta.
+\end{equation}
+
+\section{A binary-covariate Gaussian DGP}
+
+Let
+\begin{equation}
+X\sim\operatorname{Bernoulli}(1/2),
+\qquad
+D\sim\operatorname{Bernoulli}(1/2),
+\qquad D\perp(X,U,\varepsilon_0,\varepsilon_1),
+\end{equation}
+and generate selection from one latent variable,
+\begin{equation}
+S(d)=\ind\{U\leq r_d(X)\},\qquad U\sim\operatorname{Uniform}(0,1),
+\end{equation}
+with
+\begin{equation}
+r_1(0)=r_1(1)=0.8,
+\qquad
+r_0(0)=0.4,
+\qquad
+r_0(1)=0.64.
+\end{equation}
+Thus $p(0)=0.5$, $p(1)=0.8$, and $\bar p=0.65$.
+
+Outcomes follow the common-slope Gaussian model
+\begin{equation}
+Y(d)=\mu_d+\beta X+\varepsilon_d,
+\qquad
+\varepsilon_d\sim N(0,1),
+\end{equation}
+where the correlation between $\varepsilon_0$ and $\varepsilon_1$ is unrestricted and the errors are independent of $(X,U)$. Let $\tau=\mu_1-\mu_0$. The common slope cancels from the individual treatment effect in expectation, so
+\begin{equation}
+\theta=\tau.
+\end{equation}
+
+For $z_p=\Phi^{-1}(p)$, define the normal lower-tail adjustment
+\begin{equation}
+\lambda(p)=\frac{\phi(z_p)}{p}.
+\end{equation}
+The conditional lower bound in stratum $x$ is $\tau-\lambda\{p(x)\}$. The covariate distribution among control respondents is
+\begin{equation}
+w_0=\frac{5}{13},\qquad w_1=\frac{8}{13}.
+\end{equation}
+Consequently,
+\begin{align}
+\LS
+&=\tau-\frac{5}{13}\lambda(0.5)-\frac{8}{13}\lambda(0.8)\\
+&=\tau-0.522234.
+\end{align}
+In particular, the sharp bound does not depend on $\beta$.
+
+\section{The pooled bound and interior equivalence}
+
+Because $r_1(x)$ is constant, treated respondents have equal covariate weights. Their outcome distribution is
+\begin{equation}
+F_{1,\beta}(y)
+=\frac{1}{2}\Phi(y-\mu_1)
++\frac{1}{2}\Phi(y-\mu_1-\beta).
+\end{equation}
+Let $q_\beta$ solve $F_{1,\beta}(q_\beta)=0.65$, and put
+\begin{equation}
+a_0=q_\beta-\mu_1,
+\qquad
+a_1=q_\beta-\mu_1-\beta.
+\end{equation}
+The pooled lower-tail treated mean and the pooled control mean are
+\begin{align}
+m_{1,\mathrm C}^L(\beta)
+&=\frac{1}{1.30}\sum_{x=0}^1
+\left[(\mu_1+\beta x)\Phi(a_x)-\phi(a_x)\right],\\
+m_{0,\mathrm C}(\beta)
+&=\mu_0+\frac{8}{13}\beta,
+\end{align}
+so that $\LC(\beta)=m_{1,\mathrm C}^L(\beta)-m_{0,\mathrm C}(\beta)$.
+
+The two conditional trimming cutoffs are
+\begin{equation}
+c_0=\mu_1,
+\qquad
+c_1=\mu_1+\beta+\Phi^{-1}(0.8).
+\end{equation}
+They coincide at the interior value
+\begin{equation}
+\beta^\star=-\Phi^{-1}(0.8)=-0.841621.
+\end{equation}
+At $\beta^\star$, the common cutoff is $\mu_1$. The pooled lower tail retains fractions $0.5$ and $0.8$ in the two strata and therefore reproduces both the conditional trimming rule and the weights $(5/13,8/13)$. Hence
+\begin{equation}
+\LC(\beta^\star)=\LS.
+\end{equation}
+
+Writing $\delta=\beta-\beta^\star$, a local expansion gives
+\begin{equation}
+\LS-\LC(\beta^\star+\delta)
+=0.063274\,\delta^2+o(\delta^2).
+\end{equation}
+The loss from using the conservative bound is therefore second order near equivalence.
+
+\section{Regularity, variance, and power}
+
+All trimming probabilities are strictly between zero and one, the Gaussian density is positive at every trimming cutoff, and the pooled quantile is unique. Both bounds are therefore regular trimmed-mean functionals. For a fixed trimming fraction $p$, a useful influence-function component is
+\begin{equation}
+\psi_p(Y)
+=q_p-m_p^L
++\frac{(Y-q_p)\ind\{Y\leq q_p\}}{p}.
+\end{equation}
+The remaining influence-function terms come from four Bernoulli response rates, two control means, and the covariate weights. With binary $X$, all asymptotic-variance calculations reduce to binomial and truncated-normal moments.
+
+At the interior equivalence point, regularity and the global ordering $\LC\leq\LS$ imply tangency:
+\begin{equation}
+\phi_{\mathrm C}(O;\beta^\star)=\phi_{\mathrm S}(O;\beta^\star),
+\qquad
+V_{\mathrm C}(\beta^\star)=V_{\mathrm S}(\beta^\star).
+\end{equation}
+Generically, however,
+\begin{equation}
+V_{\mathrm C}(\beta^\star+\delta)-V_{\mathrm S}(\beta^\star+\delta)
+=A\delta+o(\delta).
+\end{equation}
+For the standardized cell estimator under this calibration, preliminary influence-function calculations give $A<0$. Thus $\delta>0$ is the direction in which the conservative estimator is expected to have lower variance, while its bound disadvantage remains quadratic.
+
+\section{Simulation design and prediction}
+
+Test
+\begin{equation}
+H_0:\LS\leq 1
+\qquad\text{against}\qquad
+H_1:\LS>1.
+\end{equation}
+Set
+\begin{equation}
+\tau=1+0.522234+\eta,
+\end{equation}
+so that
+\begin{equation}
+\LS-1=\eta,
+\qquad
+\LC-1\approx\eta-0.063274\,\delta^2.
+\end{equation}
+Use
+\begin{equation}
+\eta\in\{0,0.025,0.05,0.10,0.15\},
+\qquad
+\delta\in\{-0.30,-0.15,-0.075,0,0.075,0.15,0.30\},
+\end{equation}
+and sample sizes $n\in\{500,1000,2500,5000\}$. Estimate the sharp bound by trimming within $X$ strata and the conservative bound with one pooled cutoff. Use influence-function standard errors and reject with method $j\in\{\mathrm S,\mathrm C\}$ when
+\begin{equation}
+\frac{\sqrt n(\widehat L_j-1)}{\widehat{\sqrt{V_j}}}>z_{0.95}.
+\end{equation}
+
+The predicted pattern is:
+\begin{enumerate}
+\item At $\delta=0$, the two tests have the same bound, variance, and power.
+\item For small positive $\delta$, the conservative variance gain is first order while its bound loss is second order; the conservative test may therefore have greater power.
+\item For negative $\delta$, the variance ordering reverses and the sharp test should dominate.
+\item For sufficiently large positive $\delta$, the conservative bound loss eventually dominates and the sharp test regains the advantage.
+\end{enumerate}
+
+\vfill
+\small
+\textbf{Reference.} Lee, D. S. (2009). ``Training, Wages, and Sample Selection: Estimating Sharp Bounds on Treatment Effects.'' \emph{Review of Economic Studies} 76(3), 1071--1102.
+
+\end{document}

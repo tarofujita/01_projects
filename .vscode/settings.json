@@ -1,0 +1,5 @@
+{
+    // The LaTeX extension passes -outdir explicitly, which overrides latexmkrc,
+    // so the output directory has to be repeated here to keep builds in build/.
+    "latex-workshop.latex.outDir": "%DIR%/build"
+}

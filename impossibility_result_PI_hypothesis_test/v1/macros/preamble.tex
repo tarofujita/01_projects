@@ -1,0 +1,57 @@
+% Packages and formatting for the paper.
+% Keep this file preamble-only (no \begin{document} here).
+
+%------------------------- PACKAGES ----------------------------
+\usepackage{multicol}
+\usepackage{parskip}
+\usepackage[l3]{csvsimple}
+\usepackage{booktabs, array, longtable}
+\usepackage{ragged2e}
+\usepackage{graphicx, float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage{pdflscape}
+\usepackage{subcaption}
+\usepackage{amsmath, amsfonts, amssymb, amsthm}
+\usepackage{enumitem}
+\usepackage[english]{babel}
+\usepackage{csquotes}
+\usepackage{xcolor}
+\usepackage[normalem]{ulem}
+\usepackage[
+    colorlinks=true,
+    linkcolor=blue!45!black,
+    citecolor=blue!45!black,
+    urlcolor=blue!45!black
+]{hyperref}
+\usepackage{tcolorbox}
+\usepackage{upgreek}
+\usepackage{caption}
+\usepackage{dsfont}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\DeclareMathAlphabet{\bboldmathbb}{U}{bbold}{m}{n}
+
+%---------------------------- FORMATS ---------------------------------
+\usepackage{geometry}
+\geometry{margin=1.1in}
+\numberwithin{equation}{section}
+\raggedbottom
+\allowdisplaybreaks
+
+\captionsetup{font=small, labelfont=bf}
+
+%--------------------------- CITATION ----------------------------------
+\usepackage[
+  backend=biber,
+  style=authoryear,
+  giveninits,
+  uniquename=init,
+  uniquelist=false,
+  maxcitenames=2,
+  mincitenames=1
+]{biblatex}
+\renewcommand*{\newunitpunct}{\addcomma\space}
+\DeclareDelimFormat[bib]{nametitledelim}{\addcolon\space}
+\AtEveryBibitem{\clearfield{issn}\clearfield{isbn}\clearfield{doi}\clearfield{url}\clearfield{urldate}\clearfield{urlyear}\clearfield{urlmonth}\clearfield{urlday}}
+\addbibresource{../references/My Library.bib}

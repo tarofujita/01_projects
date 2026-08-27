@@ -1,0 +1,1177 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{mathtools,amssymb,amsthm,mathrsfs}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,
+            urlcolor=blue!45!black,
+            pdftitle={From Full-Data to Observed-Data Influence Functions},
+            pdfauthor={}]{hyperref}
+
+\definecolor{ink}{HTML}{172033}
+\definecolor{accent}{HTML}{315B7D}
+\definecolor{rulegray}{HTML}{D7DCE2}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ind}{\mathbin{\perp\!\!\!\perp}}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\Tspace}{\mathscr T}
+\newcommand{\Yvec}{\mathbf Y}
+\newcommand{\Wbar}{\bar W}
+\newcommand{\Qbar}{\bar Q}
+\newcommand{\Ltwoz}{L_2^0}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\renewcommand{\thesection}{\arabic{section}.}
+
+\newenvironment{keypoint}
+  {\begin{quote}\color{ink}\small\noindent\textbf{Key point.}\ }
+  {\end{quote}}
+
+\pagestyle{fancy}
+\setlength{\headheight}{22pt}
+\fancyhf{}
+\fancyhead[L]{\small\color{accent}Potential outcomes as coarsened data}
+\fancyhead[R]{\small\color{accent}Full-to-observed influence functions}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+
+\title{\color{ink}\bfseries From Full-Data to Observed-Data Influence Functions:\\
+       A Causal Coarsening Calculus}
+\author{}
+\date{August 2026}
+
+\begin{document}
+\maketitle
+\vspace{-2.3em}
+\begin{abstract}
+Many causal estimands are easiest to differentiate in a hypothetical law that
+contains all potential outcomes, whereas the data reveal only a treatment-indexed
+part of that law, sometimes followed by missingness or source selection. This
+note separates the two operations. A score-operator equation characterizes all
+observed-data influence functions without invoking coarsening at random (CAR).
+Under conditional independence, an additive marginal full-data gradient has a
+single inverse-kernel transfer formula covering discrete, continuous, and mixed
+treatments. CAR is used for a different purpose: under a sufficiently rich model
+it makes the observed tangent space maximal, so a valid influence function is
+unique and efficient. For two-period difference-in-differences (DiD), we prove
+that ordinary conditional mean parallel trends, distributional parallel trends,
+and a stronger full-vector conditional-independence completion all induce the
+same unrestricted observed-data model for changes. Consequently, when they
+identify the same ATT functional, they have the same efficient influence
+function. Standard ATE, continuous-treatment stochastic interventions with
+missing-at-random outcomes, and multivalued-treatment DiD illustrate the
+calculus. The abstract operator theory and the individual influence functions
+are established; the proposed contribution is their synthesis across causal
+designs, together with the DiD completion and efficiency-invariance result.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction}
+
+The usual causal workflow combines three logically different tasks. One first
+uses causal assumptions to express a counterfactual target as a functional of
+the observed law. One then differentiates that functional. Finally, one
+projects a gradient onto the observed-data tangent space to obtain the efficient
+influence function (EIF). In familiar binary-treatment problems these steps are
+compressed into one augmented inverse-probability calculation. The compression
+becomes less transparent with multivalued or continuous treatment, outcome
+missingness, DiD transformations, or several data sources.
+
+This note develops a modular alternative. Differentiate the target first in a
+full-data law containing the potential-outcome process. Represent the resulting
+gradient by its treatment-specific marginal components. Then pass each component
+through the observation mechanism. The Hilbert-space equation behind this
+passage is classical: it is the adjoint equation for the score operator in
+incomplete-data models; see Bickel et al.\ \cite{BickelEtAl1993}, van der Vaart
+\cite[Chapter~25]{vanDerVaart1998}, Robins, Rotnitzky, and Zhao
+\cite{RobinsRotnitzkyZhao1994}, and van der Laan and Robins
+\cite{vanDerLaanRobins2003}. The point is not to rename that result. It is to
+expose a reusable causal specialization and to distinguish the operator
+equation from CAR, identification, and efficiency.
+
+Two cautions are central. First, CAR is not necessary to write the score
+operator or to derive an influence function by differentiating an identified
+observed-data functional. CAR is especially useful because, in the unrestricted
+coarsening model, it yields a maximal observed tangent space. Maximality makes a
+valid influence function unique and hence efficient. Second, pointwise
+continuous-dose targets are generally nonregular. The unified notation does
+not remove that fact; a regular integrated or stochastic-intervention target is
+needed before an $L_2$ influence function exists.
+
+Sections~\ref{sec:setup}--\ref{sec:transfer} give the general calculus.
+Section~\ref{sec:didmax} proves the DiD completion result. Section~\ref{sec:apps}
+works through three applications. Section~\ref{sec:literature} locates the
+argument in the semiparametric, treatment-effect, missing-data, DiD, and
+data-fusion literatures and states a conservative contribution claim.
+
+\section{Full data, coarsening, and observed data}\label{sec:setup}
+
+Let $\cT$ be a standard Borel treatment space. It may be finite, countably
+infinite, continuous, or mixed. Let
+\[
+  \Yvec=\{Y(t):t\in\cT\}
+\]
+be a potential-outcome process, interpreted as a random element of a suitable
+measurable path space, and let $X$ collect covariates observed under every
+treatment and every response pattern. The full data before treatment assignment
+are
+\[
+  W=(\Yvec,X),
+  \qquad Q=\cL(W).
+\]
+Treatment augments these data:
+\[
+  \Wbar=(W,T),
+  \qquad R(dt\mid W)=\Pp(T\in dt\mid W),
+\]
+and the treatment-augmented law is
+\begin{equation}
+  \Qbar(dw,dt)=Q(dw)R(dt\mid w).
+  \label{eq:qbar}
+\end{equation}
+
+Fix a $\sigma$-finite dominating measure $\nu$ on $\cT$. For a mixed
+treatment, one may take $\nu=\nu_{\mathrm{at}}+\nu_{\mathrm{c}}$, where
+$\nu_{\mathrm{at}}$ is counting measure on the atoms and
+$\nu_{\mathrm{c}}$ is Lebesgue measure on the continuous portion. Write
+\[
+  R(dt\mid w)=r(t\mid w)\nu(dt).
+\]
+Thus sums and integrals below are the same operation: a $\nu$-integral. All
+identities are understood modulo the usual almost-sure qualifications.
+
+The map $c(\Yvec,x,t)=c\{Y(t),x,t\}$ records the portion of $(\Yvec,X)$
+revealed when treatment $t$ occurs. The treatment label is retained through
+\begin{equation}
+  O=\bar c(W,T)=\bigl(c\{Y(T),X,T\},T\bigr),
+  \qquad P=\cL(O).
+  \label{eq:coarsening-map}
+\end{equation}
+In the basic potential-outcome example,
+$c\{Y(t),x,t\}=(Y(t),x)$, so $O=(Y(T),X,T)$. More elaborate $c$ may append a
+response indicator, a sampling-source label, repeated measurements, or other
+variables that determine which part of $W$ is visible. Consistency is the link
+between the indexed full data and the recorded outcome: $Y=Y(T)$. It is a
+statement about the observation map, not a restriction on treatment assignment.
+
+We observe independent copies $O_1,\ldots,O_n\sim P$. The notation separates
+three objects that are often conflated: $Q$ is the law of the latent full data,
+$R$ is the treatment or coarsening kernel, and $P$ is their image under
+$\bar c$.
+
+\section{Targets, identification, and differentiability}\label{sec:targets}
+
+Let $\chi(Q)$ be a real-valued full-data parameter. We focus on marginal causal
+parameters.
+
+\begin{assumption}[Marginal dependence of the target]\label{ass:marginal}
+The value of $\chi(Q)$ depends on $Q$ only through $Q_X$ and the family
+\[
+  \bigl\{\cL_Q(Y(t)\mid X):t\in\cT\bigr\}.
+\]
+In particular, it is invariant to the conditional copula linking different
+potential outcomes given $X$.
+\end{assumption}
+
+This assumption covers means, contrasts, and smooth transformations of
+treatment-specific marginal distributions. It excludes parameters such as
+$\Pp\{Y(1)>Y(0)\}$ unless additional assumptions identify their cross-world
+dependence. The exclusion is useful: observed treatment data generally reveal
+conditional marginals but not the cross-potential-outcome copula.
+
+Four conditions should be stated separately.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+\item \emph{Consistency} identifies the recorded outcome with $Y(T)$.
+\item \emph{Causal identification} supplies an observed-law functional $\psi$
+such that $\psi(P)=\chi(Q)$ through conditional independence, parallel trends,
+an IV restriction, a transport condition, or another design-specific assumption.
+\item \emph{Positivity} guarantees that the parts of the marginal law used by
+$\chi$ are visible through the relevant treatment, response, or source kernels.
+It is target-specific and does not follow from identification.
+\item \emph{Pathwise differentiability} requires a continuous derivative along
+regular parametric submodels. Identification alone does not imply it.
+\end{enumerate}
+
+Let $\Tspace_Q\subseteq \Ltwoz(Q)$ be the full-data tangent space. Pathwise
+differentiability means that there is a gradient $\phi_Q\in\Tspace_Q$ such that,
+for every regular submodel $Q_\varepsilon$ with score $s\in\Tspace_Q$,
+\begin{equation}
+  \left.\frac{d}{d\varepsilon}\chi(Q_\varepsilon)
+  \right|_{\varepsilon=0}=\E_Q\{\phi_Q(W)s(W)\}.
+  \label{eq:full-gradient}
+\end{equation}
+
+For the explicit transfer formula we impose, rather than assert as automatic,
+the following representation.
+\begin{assumption}[Marginal-gradient representation]\label{ass:additive}
+There are square-integrable functions $a$ and $b_t$ such that
+\begin{equation}
+  \phi_Q(W)=a(X)+\int_{\cT}b_t\{Y(t),X\}\,\nu(dt),
+  \label{eq:additive-gradient}
+\end{equation}
+with
+\begin{equation}
+  \E\{a(X)\}=0,
+  \qquad
+  \E\bigl[b_t\{Y(t),X\}\mid X\bigr]=0
+  \quad\text{for $\nu$-almost every $t$}.
+  \label{eq:centering}
+\end{equation}
+The integral in \eqref{eq:additive-gradient} exists in $L_2(Q)$.
+\end{assumption}
+
+For finitely many treatments this form follows for many smooth marginal
+functionals after the $X$ component is separated. For an infinite-dimensional
+process it is a substantive Riesz-representation condition: a derivative may
+fail to admit an $L_2$ density in $t$, or the corresponding integral may fail to
+be square-integrable. The note therefore does not claim that every identified
+continuous-treatment parameter has representation \eqref{eq:additive-gradient}.
+
+\section{Score operators without CAR}\label{sec:operators}
+
+This section holds the coarsening rule fixed and then lets it vary. No CAR
+condition is used.
+
+\subsection{Perturbing the full law}
+
+For a regular submodel $Q_\varepsilon$ with score $s(W)$, holding $R$ fixed,
+the induced observed score is the conditional expectation of the latent score.
+Define
+\begin{equation}
+  A:\Tspace_Q\longrightarrow L_2^0(P),
+  \qquad (As)(O)=\E\{s(W)\mid O\}.
+  \label{eq:A}
+\end{equation}
+The adjoint $A^*:L_2^0(P)\to L_2^0(Q)$ satisfies
+$\ip{h}{As}_P=\ip{A^*h}{s}_Q$ and is
+\begin{equation}
+  (A^*h)(W)=\E\{h(O)\mid W\}.
+  \label{eq:Astar}
+\end{equation}
+If $\Tspace_Q$ is a proper subspace, the formal adjoint into that space is the
+orthogonal projection of the right-hand side of \eqref{eq:Astar} onto
+$\Tspace_Q$. Equations \eqref{eq:A}--\eqref{eq:Astar} are the standard
+incomplete-data score operator and adjoint; see van der Vaart
+\cite[Section~25.5]{vanDerVaart1998}.
+
+\subsection{Perturbing the treatment mechanism}
+
+A regular submodel $R_\varepsilon(dt\mid w)$ has a conditional score
+$u(t,w)$ satisfying $\int_{\cT}u(t,w)R(dt\mid w)=0$. Let $\Tspace_R$ denote
+the allowed closure of such scores. Its observed score is produced by a
+distinct operator,
+\begin{equation}
+  B:\Tspace_R\longrightarrow L_2^0(P),
+  \qquad (Bu)(O)=\E\{u(T,W)\mid O\}.
+  \label{eq:B}
+\end{equation}
+Consequently the observed tangent space generated by the model is
+\begin{equation}
+  \Tspace_P=\overline{A\Tspace_Q+B\Tspace_R}.
+  \label{eq:observed-tangent}
+\end{equation}
+This expression allows restrictions on $Q$ or $R$ by changing their tangent
+spaces.
+
+\begin{proposition}[Influence-function equations]\label{prop:if-equations}
+Suppose the target is $\chi(Q)$ and hence does not change under perturbations of
+$R$. A mean-zero $h\in L_2(P)$ represents its observed-data derivative if and
+only if
+\begin{align}
+  \ip{h}{As}_P&=\ip{\phi_Q}{s}_Q
+    &&\text{for every }s\in\Tspace_Q, \label{eq:if-q}\\
+  \ip{h}{Bu}_P&=0
+    &&\text{for every }u\in\Tspace_R. \label{eq:if-r}
+\end{align}
+When $\Tspace_Q=L_2^0(Q)$, \eqref{eq:if-q} is the adjoint equation
+\begin{equation}
+  A^*h=\phi_Q.
+  \label{eq:adjoint-equation}
+\end{equation}
+The EIF is the solution lying in $\Tspace_P$, or equivalently the projection of
+any gradient onto $\Tspace_P$.
+\end{proposition}
+
+\begin{proof}
+Along a joint submodel with scores $(s,u)$, the observed score is $As+Bu$ by
+the likelihood chain rule, while the derivative of $\chi(Q)$ is
+$\ip{\phi_Q}{s}_Q$. The defining gradient identity
+$\ip{h}{As+Bu}_P=\ip{\phi_Q}{s}_Q$ for every allowed pair $(s,u)$ is
+equivalent to \eqref{eq:if-q}--\eqref{eq:if-r}. The adjoint identity gives
+\eqref{eq:adjoint-equation} in the nonparametric $Q$ model. Projection onto the
+tangent space is the standard characterization of the canonical gradient.
+\end{proof}
+
+If a parameter depends on the mechanism, say $\chi(Q,R)$, the right side of
+\eqref{eq:if-r} is not zero; it is the derivative with respect to the $R$
+submodel. That distinction matters for adaptive interventions whose density is
+itself estimated from $P$.
+
+\begin{keypoint}
+Neither Proposition~\ref{prop:if-equations} nor direct pathwise differentiation
+of an identified $\psi(P)$ requires CAR. CAR can simplify the operator and can
+make the observed tangent space maximal. It is not a prerequisite for the
+definition or derivation of an influence function.
+\end{keypoint}
+
+The equations above are the abstract foundation of the missing- and
+coarsened-data literature. Robins, Rotnitzky, and Zhao
+\cite{RobinsRotnitzkyZhao1994}, van der Laan and Robins
+\cite{vanDerLaanRobins2003}, and Tsiatis \cite{Tsiatis2006} establish the
+operator idea well beyond the special potential-outcome notation used here.
+
+\section{CAR, CIA, and maximal observed tangent spaces}\label{sec:car}
+
+Following the observed-data-measurability formulation used by van der Vaart
+\cite[Section~25.5]{vanDerVaart1998}, CAR requires the conditional probability
+or density of the realized coarsening pattern to depend on the full data only
+through what that pattern reveals.
+
+\begin{definition}[CAR]\label{def:car}
+The treatment kernel is coarsening at random if there is a measurable function
+$\rho$ such that
+\begin{equation}
+  r(t\mid w)=\rho\bigl(c(w,t),t\bigr)
+  \label{eq:car}
+\end{equation}
+for $\Qbar$-almost every $(w,t)$. Equivalently, the conditional density of the
+realized treatment given $W$ is measurable with respect to the observed data
+generated by that treatment.
+\end{definition}
+
+For the elementary map $c(w,t)=\{Y(t),X\}$, condition \eqref{eq:car} reads
+$r(t\mid\Yvec,X)=\rho_t\{Y(t),X\}$.
+
+\begin{proposition}[CIA implies CAR]\label{prop:cia-car}
+For an arbitrary discrete, continuous, or mixed treatment kernel, if
+$T\ind\Yvec\mid X$, then CAR holds for every coarsening map that always
+reveals $(X,T)$.
+\end{proposition}
+
+\begin{proof}
+Conditional independence implies
+$R(dt\mid\Yvec,X)=R(dt\mid X)$. For any dominating measure $\nu$, compatible
+versions of their densities satisfy $r(t\mid\Yvec,X)=r(t\mid X)$ for
+$\nu$-almost every $t$. Because $X$ and $T=t$ are contained in the observed
+data, the right side is measurable with respect to $\{c(W,t),t\}$. Taking
+$\rho\{c(W,t),t\}=r(t\mid X)$ gives Definition~\ref{def:car}.
+\end{proof}
+
+The converse is false in general. It becomes true in a finite-treatment setup
+when the potential outcomes can vary coordinate by coordinate.
+
+\begin{assumption}[Conditional product support]\label{ass:product}
+Let $\cT=\{0,\ldots,J\}$. For $Q_X$-almost every $x$,
+\begin{equation}
+  \operatorname{supp}(Y(0),\ldots,Y(J)\mid X=x)
+  =\prod_{t=0}^J\mathcal Y_t(x).
+  \label{eq:product-support}
+\end{equation}
+Versions of the assignment probabilities are defined and normalized on this
+support.
+\end{assumption}
+
+\begin{theorem}[Finite-treatment equivalence]\label{thm:car-cia}
+Under Assumption~\ref{ass:product} and $c(w,t)=\{Y(t),X\}$,
+\[
+  \mathrm{CAR}\quad\Longleftrightarrow\quad T\ind\Yvec\mid X.
+\]
+\end{theorem}
+
+\begin{proof}
+Proposition~\ref{prop:cia-car} proves one implication. For the other, CAR and
+normalization give
+\[
+  r(t\mid\Yvec,x)=\rho_t\{Y(t),x\},
+  \qquad \sum_{j=0}^J\rho_j\{Y(j),x\}=1.
+\]
+Fix $t,x$ and feasible values $y_j$ for $j\ne t$. Product support permits
+replacing $y_t$ by any feasible $y_t'$ while holding the remaining coordinates
+fixed. Normalization at the two vectors gives
+\[
+ \rho_t(y_t,x)+\sum_{j\ne t}\rho_j(y_j,x)=1,
+ \qquad
+ \rho_t(y_t',x)+\sum_{j\ne t}\rho_j(y_j,x)=1.
+\]
+Thus $\rho_t(y_t,x)=\rho_t(y_t',x)$, so it equals a function $r_t(x)$ alone.
+This holds for every $t$, proving CIA.
+\end{proof}
+
+\begin{remark}[Why marginal supports do not suffice]\label{rem:no-product}
+Suppose treatment is binary, there are no covariates, and $Y(1)=Y(0)$ almost
+surely. Both marginal supports can equal the same set, but the joint support is
+its diagonal. For any nonconstant $h$ with values in $(0,1)$, set
+\[
+  \Pp(T=1\mid\Yvec)=h\{Y(1)\},\qquad
+  \Pp(T=0\mid\Yvec)=1-h\{Y(0)\}.
+\]
+Both realized-treatment probabilities are functions of the corresponding
+observed outcome, so CAR holds on the support, but CIA fails. Product support,
+not merely $Y(t)\in\mathcal Y$ for every $t$, rules out this dependence.
+\end{remark}
+
+The following is established general coarsened-data theory, not a new theorem.
+\begin{theorem}[Maximal tangent space under CAR; established]\label{thm:car-max}
+Under the regularity and positivity conditions of the nonparametric CAR model,
+if $Q$ is unrestricted and the coarsening mechanism is restricted only by CAR,
+then
+\begin{equation}
+  \Tspace_P=L_2^0(P).
+  \label{eq:max-tangent}
+\end{equation}
+\end{theorem}
+
+This is the maximal-tangent-space result underlying van der Vaart
+\cite[Section~25.5, especially Theorem~25.40]{vanDerVaart1998}; see also Gill,
+van der Laan, and Robins \cite{GillVanDerLaanRobins1997} and van der Laan and
+Robins \cite{vanDerLaanRobins2003}. Full-law scores move the distribution of
+revealed values, while CAR-mechanism scores move the conditional distribution
+of the observed pattern; together they span every mean-zero observed score.
+
+If \eqref{eq:max-tangent} holds, every gradient belongs to the tangent space.
+Two gradients cannot differ by a nonzero element of its orthogonal complement,
+so a valid influence function is unique and efficient. Without maximality one
+may still derive valid influence functions; efficiency requires projection onto
+the possibly smaller tangent space.
+
+\section{An explicit full-to-observed transfer}\label{sec:transfer}
+
+Assume CIA, so $r(t\mid W)=r(t\mid X)$, and suppose positivity holds wherever
+the marginal gradient is nonzero, with sufficient integrability for the
+expression below to lie in $L_2(P)$.
+
+\begin{corollary}[Mixed-support transfer formula]\label{cor:transfer}
+Under Assumption~\ref{ass:additive}, CIA, and positivity,
+\begin{equation}
+  \boxed{\phi_P(O)=a(X)+\frac{b_T\{Y(T),X\}}{r(T\mid X)}}
+  \label{eq:transfer}
+\end{equation}
+solves the full-law adjoint equation and is orthogonal to all CIA-compatible
+treatment-mechanism scores. If the observed tangent space is maximal, it is the
+EIF. Formula \eqref{eq:transfer} applies with counting, Lebesgue, or mixed
+$\nu$.
+\end{corollary}
+
+\begin{proof}
+Conditioning on $W=(\Yvec,X)$ and using CIA,
+\begin{align*}
+  (A^*\phi_P)(W)
+  &=a(X)+\int_{\cT}
+       \frac{b_t\{Y(t),X\}}{r(t\mid X)}R(dt\mid X)\\
+  &=a(X)+\int_{\cT}b_t\{Y(t),X\}\nu(dt)=\phi_Q(W).
+\end{align*}
+A CIA-compatible mechanism score has the form $u(T,X)$ with
+$\E\{u(T,X)\mid X\}=0$. Conditional centering gives
+$\E\{\phi_P(O)\mid T=t,X\}=a(X)$, and therefore
+\[
+  \E\{\phi_P(O)u(T,X)\}
+  =\E\bigl[a(X)\E\{u(T,X)\mid X\}\bigr]=0.
+\]
+Mean zero follows from the same centering. Maximality then implies efficiency.
+\end{proof}
+
+The formula is a causal specialization of established inverse-probability and
+CAR operator results. Its value is modularity. The $a(X)$ component is already
+observed. Each treatment-specific innovation $b_t$ is revealed only when
+$T=t$ and is divided by the density of that event relative to $\nu$. A
+subsequent MAR response pattern applies the same operation again, as
+Section~\ref{subsec:continuous-mar} shows.
+
+\begin{remark}[Range and regularity]
+Equation \eqref{eq:adjoint-equation} has a solution only if the full gradient is
+in the range of $A^*$. Positivity and square-integrability are not cosmetic: if
+$r$ approaches zero too quickly, \eqref{eq:transfer} may not be in $L_2(P)$.
+For continuous treatment, evaluation at a single point typically corresponds
+to a Dirac functional rather than an $L_2(\nu)$ marginal gradient. The adjoint
+equation then has no ordinary $L_2$ solution in the nonparametric model.
+\end{remark}
+
+\section{Parallel trends and a maximal DiD tangent space}\label{sec:didmax}
+
+CAR is natural for treatment-indexed potential outcomes under CIA, but ordinary
+parallel trends is a conditional mean restriction, not a distributional CAR
+condition. Nevertheless, in the canonical two-period change model it does not
+restrict the observed law. This section makes that statement precise.
+
+Let $T\in\{0,1,\ldots,J\}$, where $0$ is the comparison group. Potential
+outcomes at dates $s\in\{0,1\}$ are $Y_s(t)$. No anticipation gives
+$Y_0(t)=Y_0(0)$ for every $t$, and define the treatment-specific change
+\[
+  \Delta Y(t)=Y_1(t)-Y_0(0).
+\]
+The observed change is $\Delta Y=\Delta Y(T)$ and the analysis law is that of
+$O=(\Delta Y,T,X)$. The covariates $X$ may include the observed baseline
+outcome, so this change-law formulation need not discard baseline adjustment.
+
+For each $t>0$, ordinary conditional mean parallel trends (mean PT) is
+\begin{equation}
+  \E\{\Delta Y(0)\mid T=t,X\}
+  =\E\{\Delta Y(0)\mid T=0,X\}.
+  \label{eq:mean-pt}
+\end{equation}
+Two stronger restrictions are
+\begin{align}
+  \Delta Y(0)&\ind T\mid X
+    &&\text{(distributional PT)}, \label{eq:dist-pt}\\
+  \{\Delta Y(0),\ldots,\Delta Y(J)\}&\ind T\mid X
+    &&\text{(full-vector CIA)}. \label{eq:change-cia}
+\end{align}
+Changing notation from levels to differences does not turn mean independence
+into distributional independence: \eqref{eq:dist-pt} is genuinely stronger
+than \eqref{eq:mean-pt}. The stronger restriction can be convenient for a
+theoretical completion, but it should not be presented as the empirical content
+of standard DiD.
+
+\begin{theorem}[Latent completion and DiD maximality]\label{thm:did-completion}
+Let $P$ be any law of $(\Delta Y,T,X)$ dominated by a common measure and
+satisfying overlap
+\[
+  e_t(X)=\Pp(T=t\mid X)>0,
+  \qquad t=0,\ldots,J,
+\]
+on the covariate region of interest. Then $P$ admits a latent
+potential-change completion satisfying no anticipation and full-vector CIA.
+Consequently it also admits completions satisfying distributional PT and mean
+PT. The three induced observed-law models are locally nonparametric, and
+\begin{equation}
+  \Tspace_P^{\mathrm{mean\,PT}}
+  =\Tspace_P^{\mathrm{distributional\,PT}}
+  =\Tspace_P^{\mathrm{CIA}}=L_2^0(P).
+  \label{eq:did-maximal}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let
+\[
+  F_t(\,\cdot\mid x)=\cL_P(\Delta Y\mid T=t,X=x),
+  \qquad t=0,\ldots,J.
+\]
+Conditional on $X=x$, construct a random vector $(V_0,\ldots,V_J)$ with
+marginals $F_t(\cdot\mid x)$. For example, draw the coordinates conditionally
+independently; any measurable coupling suffices. Independently of this vector
+given $X=x$, draw $T$ with probabilities $e_t(x)$. Set
+\[
+  \Delta Y(t)=V_t,
+  \qquad \Delta Y=\Delta Y(T).
+\]
+Then the full vector of potential changes is conditionally independent of $T$.
+Moreover, for every $t$,
+\[
+  \cL\{\Delta Y(T)\mid T=t,X=x\}
+  =\cL(V_t\mid X=x)=F_t(\cdot\mid x),
+\]
+so the constructed observed law is exactly $P$. To realize no anticipation in
+levels, take any baseline $B$ measurable with or included in $X$, and define
+$Y_0(t)=B$ and $Y_1(t)=B+V_t$ for all $t$.
+
+Full-vector CIA implies distributional PT, which implies mean PT whenever the
+means exist. Since every dominated observed law with strict overlap has a CIA
+completion, each of the three observed-law models contains the same locally
+unrestricted neighborhood of $P$. Standard exponential tilts of the observed
+density generate a dense set of bounded mean-zero scores, whose closure is
+$L_2^0(P)$. This proves \eqref{eq:did-maximal}.
+\end{proof}
+
+\begin{corollary}[EIF invariance across PT completions]\label{cor:did-invariance}
+Suppose mean PT, distributional PT, and full-vector CIA identify the same
+observed-law functional $\psi_t(P)$ for a group-$t$ ATT, and suppose that
+$\psi_t$ is pathwise differentiable. Its EIF is identical in the three models.
+\end{corollary}
+
+\begin{proof}
+The pathwise derivative of the same functional $\psi_t(P)$ is represented on
+the same tangent space $L_2^0(P)$ in all three models by
+Theorem~\ref{thm:did-completion}. A Riesz representer on this Hilbert space is
+unique. Hence the three canonical gradients coincide.
+\end{proof}
+
+Theorem~\ref{thm:did-completion} concerns the two-period change-law model. It
+does not say that mean PT is distributional independence, nor that stronger
+assumptions are costless for every data structure. With multiple pre-treatment
+periods, staggered adoption, or restrictions imposed jointly across several
+observed changes, parallel trends can generate observable overidentifying
+restrictions. Efficient DiD and event-study theory can then exploit the smaller
+tangent space; see Chen, Sant'Anna, and Xie
+\cite{ChenSantAnnaXie2025}. The completion argument also does not establish a
+new DiD EIF. Its contribution is to explain why the familiar two-period score
+remains efficient under ordinary mean PT even if one uses a stronger
+CAR-compatible latent completion to derive it.
+
+\section{Applications}\label{sec:apps}
+
+\subsection{Binary ATE under unconfoundedness}
+
+Let $T\in\{0,1\}$ and
+\[
+  \theta=\E\{Y(1)-Y(0)\},
+  \qquad \mu_t(x)=\E\{Y(t)\mid X=x\}.
+\]
+In the unrestricted full-data marginal model an additive gradient is
+\begin{align*}
+  \phi_Q(W)
+  ={}&\underbrace{\mu_1(X)-\mu_0(X)-\theta}_{a(X)}\\
+  &+\underbrace{Y(1)-\mu_1(X)}_{b_1\{Y(1),X\}}
+   +\underbrace{\mu_0(X)-Y(0)}_{b_0\{Y(0),X\}}.
+\end{align*}
+Under $(Y(0),Y(1))\ind T\mid X$ and overlap, let
+$e(X)=\Pp(T=1\mid X)$. Corollary~\ref{cor:transfer}, with counting measure,
+gives
+\begin{equation}
+  \phi_P(O)
+  =\mu_1(X)-\mu_0(X)-\theta
+   +\frac{T}{e(X)}\{Y-\mu_1(X)\}
+   -\frac{1-T}{1-e(X)}\{Y-\mu_0(X)\}.
+  \label{eq:ate-eif}
+\end{equation}
+This is the canonical augmented inverse-probability-weighted EIF. Its
+efficiency theory is established; see Hahn \cite{Hahn1998}, Hirano, Imbens, and
+Ridder \cite{HiranoImbensRidder2003}, and Cattaneo \cite{Cattaneo2010}. Here it
+is a calibration example for the transfer rule, not a novelty claim.
+
+\subsection{Continuous treatment with a MAR outcome}\label{subsec:continuous-mar}
+
+Let $\cT\subseteq\mathbb R$ and let $r(t\mid x)$ be the observational treatment
+density. Fix in advance a stochastic-intervention density $q(t\mid x)$ with
+respect to $\nu$ and define
+\begin{align}
+  \theta_q
+  &=\E\left[\int_{\cT}q(t\mid X)Y(t)\nu(dt)\right],
+  \label{eq:theta-q}\\
+  \mu(t,x)&=\E\{Y(t)\mid X=x\},
+  &m_q(x)&=\int_{\cT}q(t\mid x)\mu(t,x)\nu(dt).
+  \label{eq:mq}
+\end{align}
+Under weak unconfoundedness, $Y(t)\ind T\mid X$ for every relevant $t$, and
+treatment positivity, $\mu(t,x)=\E(Y\mid T=t,X=x)$ and $\theta_q$ is identified.
+Weak unconfoundedness need not imply independence of the entire process
+$\Yvec$ and $T$. Because Assumption~\ref{ass:marginal} removes the cross-world
+copula from the target, however, one may construct a full-vector CIA completion
+with these same conditional marginals and apply Corollary~\ref{cor:transfer};
+the induced observed-law functional and its nonparametric gradient are unchanged.
+
+The integrated full-data gradient has the marginal form
+\begin{equation}
+  \phi_Q(W)=m_q(X)-\theta_q
+  +\int_{\cT}q(t\mid X)\{Y(t)-\mu(t,X)\}\nu(dt).
+  \label{eq:q-full-gradient}
+\end{equation}
+The first coarsening step, which reveals $Y(T)$, yields
+\begin{equation}
+  \phi^{(1)}(T,X,Y)
+  =m_q(X)-\theta_q
+   +\frac{q(T\mid X)}{r(T\mid X)}\{Y-\mu(T,X)\}.
+  \label{eq:q-treatment-if}
+\end{equation}
+
+Now suppose $Y$ is recorded only when $M=1$. The final observed data are
+$O=(X,T,M,MY)$, and assume outcome MAR and response positivity,
+\begin{equation}
+  M\ind Y\mid(T,X),
+  \qquad \pi(t,x)=\Pp(M=1\mid T=t,X=x)>0.
+  \label{eq:mar}
+\end{equation}
+The second coarsening step acts only on the residual innovation in
+\eqref{eq:q-treatment-if}. Applying the MAR adjoint equation gives
+\begin{equation}
+  \boxed{
+  \phi_P(O)=m_q(X)-\theta_q
+   +\frac{M}{\pi(T,X)}\frac{q(T\mid X)}{r(T\mid X)}
+    \{Y-\mu(T,X)\}. }
+  \label{eq:continuous-mar-eif}
+\end{equation}
+
+\begin{proposition}[Verification of the composed formula]
+Under the preceding assumptions and square-integrability,
+\eqref{eq:continuous-mar-eif} solves the full-data derivative equation and is
+orthogonal to the treatment- and response-mechanism tangent spaces. In the
+nonparametric observed-law model it is the EIF.
+\end{proposition}
+
+\begin{proof}
+Condition first on $(T,X,Y)$ and use MAR:
+\[
+  \E\left[
+    \left.\frac{M}{\pi(T,X)}\frac{q(T\mid X)}{r(T\mid X)}
+    \{Y-\mu(T,X)\}\right|T,X,Y\right]
+  =\frac{q(T\mid X)}{r(T\mid X)}\{Y-\mu(T,X)\}.
+\]
+Conditioning next on the potential outcomes and $X$, and integrating $T$ under
+$r(t\mid X)\nu(dt)$, recovers the integral in
+\eqref{eq:q-full-gradient}. Thus the composed adjoints recover the full-data
+gradient.
+
+For a treatment-mechanism score $u(T,X)$ with $\E(u\mid X)=0$,
+$\E(\phi_P\mid T,X)=m_q(X)-\theta_q$, so $\E(\phi_Pu)=0$. For a
+response-mechanism score $v(M,T,X)$ with $\E(v\mid T,X)=0$, MAR and residual
+centering give $\E(\phi_P\mid M,T,X)=m_q(X)-\theta_q$, and hence
+$\E(\phi_Pv)=0$. The observed model is nonparametric under the two ignorable
+mechanisms, so the gradient is canonical.
+\end{proof}
+
+The fixed-$q$ qualification is important. If $q$ is defined from the observed
+treatment law, its derivative contributes additional terms. The formula also
+requires the product $q/r$ and $1/\pi$ to be square-integrable.
+
+By contrast, the pointwise dose-response value $\theta(t_0)=\E\{Y(t_0)\}$ is
+generally not pathwise differentiable in a fully nonparametric model with a
+continuous treatment: point evaluation does not have a bounded $L_2$
+derivative. Smoothing, a parametric dose-response restriction, or an integrated
+stochastic intervention such as \eqref{eq:theta-q} restores a regular target.
+Díaz and van der Laan \cite{DiazVanDerLaan2012} develop stochastic treatment
+interventions, while Kennedy et al.\ \cite{KennedyMaMcHughSmall2017} study
+continuous-treatment effect curves and smoothing-based inference. Formula
+\eqref{eq:continuous-mar-eif} is also a direct composition of standard MAR
+theory \cite{RobinsRotnitzkyZhao1994,Tsiatis2006}; the composition is
+pedagogically useful but its ingredients are not new.
+
+\subsection{Multivalued-treatment DiD}\label{subsec:multidid}
+
+Return to the two-period setup of Section~\ref{sec:didmax}. For $t>0$, define
+the group-$t$ ATT
+\[
+  \theta_t=\E\{Y_1(t)-Y_1(0)\mid T=t\}
+          =\E\{\Delta Y(t)-\Delta Y(0)\mid T=t\}.
+\]
+Let
+\[
+  \mu_d(x)=\E(\Delta Y\mid T=d,X=x),\quad
+  e_d(x)=\Pp(T=d\mid X=x),\quad p_t=\Pp(T=t).
+\]
+No anticipation, conditional mean PT, and overlap identify
+\begin{equation}
+  \theta_t
+  =\E\{\mu_t(X)-\mu_0(X)\mid T=t\}
+  =\frac{1}{p_t}\E\bigl[
+      \1(T=t)\{\Delta Y-\mu_0(X)\}\bigr].
+  \label{eq:did-identification}
+\end{equation}
+
+\begin{proposition}[Multivalued two-period DiD EIF]\label{prop:did-eif}
+In the nonparametric observed-law model, the EIF for
+\eqref{eq:did-identification} is
+\begin{equation}
+  \boxed{
+  \phi_{P,t}(O)
+  =\frac{\1(T=t)}{p_t}\{\Delta Y-\mu_0(X)-\theta_t\}
+   -\frac{\1(T=0)}{p_t}\frac{e_t(X)}{e_0(X)}
+       \{\Delta Y-\mu_0(X)\}. }
+  \label{eq:did-eif}
+\end{equation}
+By Corollary~\ref{cor:did-invariance}, it is also the EIF in the latent mean-PT,
+distributional-PT, and full-vector-CIA models whenever they identify the same
+functional.
+\end{proposition}
+
+\begin{proof}
+Write $\theta_t=\alpha_t-\eta_t$, where
+$\alpha_t=\E(\Delta Y\mid T=t)$ and
+$\eta_t=\E\{\mu_0(X)\mid T=t\}$. The gradient for $\alpha_t$ is
+\[
+  \frac{\1(T=t)}{p_t}\{\Delta Y-\alpha_t\}.
+\]
+Differentiating $\eta_t$ with respect to the $(X,T)$ law gives
+$\1(T=t)\{\mu_0(X)-\eta_t\}/p_t$, while differentiating the control
+regression contributes
+\[
+  \frac{\1(T=0)}{p_t}\frac{e_t(X)}{e_0(X)}
+  \{\Delta Y-\mu_0(X)\}.
+\]
+Subtracting the two gradients and using $\theta_t=\alpha_t-\eta_t$ yields
+\eqref{eq:did-eif}. It represents the derivative against every score of the
+unrestricted observed law and hence is canonical. The final statement follows
+from Theorem~\ref{thm:did-completion}.
+\end{proof}
+
+For $J=1$, \eqref{eq:did-eif} is the familiar doubly robust DiD influence
+function; see Abadie \cite{Abadie2005} and the efficiency analysis of Sant'Anna
+and Zhao \cite{SantAnnaZhao2020}. Callaway and Sant'Anna
+\cite{CallawaySantAnna2021} extend identification and inference to multiple
+periods and staggered adoption. The multivalued formula applies the same
+comparison separately to each $t$; its purpose is to show how the completion
+theorem justifies efficiency under ordinary mean PT. Continuous exposure DiD
+raises additional nonregularity and interpretation issues studied by Callaway,
+Goodman-Bacon, and Sant'Anna \cite{CallawayGoodmanBaconSantAnna2024} and
+Hettinger, Lee, and Mitra \cite{HettingerLeeMitra2025}.
+
+\section{Literature and the scope for a contribution}\label{sec:literature}
+
+\subsection{General semiparametric score operators and CAR}
+
+The abstract full-to-observed theory is mature. Bickel et al.\
+\cite{BickelEtAl1993} and van der Vaart \cite{vanDerVaart1998} develop tangent
+spaces, score operators, adjoints, and canonical gradients. Heitjan and Rubin
+\cite{HeitjanRubin1991} formalize ignorability for coarse data. Gill, van der
+Laan, and Robins \cite{GillVanDerLaanRobins1997} analyze CAR as a model for
+coarsened observations. Robins, Rotnitzky, and Zhao
+\cite{RobinsRotnitzkyZhao1994}, van der Laan and Robins
+\cite{vanDerLaanRobins2003}, and Tsiatis \cite{Tsiatis2006} provide broad
+incomplete- and longitudinal-data efficiency theories. Accordingly, neither
+$A^*\phi_P=\phi_Q$ nor inverse coarsening weights can be claimed as new.
+Kennedy \cite{Kennedy2016} gives an accessible causal synthesis of these tools.
+
+\subsection{Discrete, continuous, and mixed treatment}
+
+For binary treatment, Hahn \cite{Hahn1998} derives efficiency bounds, and
+Hirano, Imbens, and Ridder \cite{HiranoImbensRidder2003} analyze efficient
+propensity-score weighting. Cattaneo \cite{Cattaneo2010} treats multivalued
+treatments semiparametrically. Ai, Linton, Motegi, and Zhang
+\cite{AiLintonMotegiZhang2021} give a unified framework for efficient estimation
+in general treatment models that includes discrete, continuous, and mixed
+treatments. That work is the closest direct precedent to a claim of
+support-unified treatment efficiency and rules out a claim that the current
+treatment-support notation alone is novel.
+
+Continuous treatment has a separate literature because point evaluation is
+typically nonregular. Díaz and van der Laan \cite{DiazVanDerLaan2012} study
+stochastic interventions, and Kennedy et al.\ \cite{KennedyMaMcHughSmall2017}
+derive robust methods for continuous effect curves. These papers show that
+regularization must be built into the target, not added after an EIF calculation.
+
+\subsection{Missing and sequentially coarsened outcomes}
+
+The MAR factor in \eqref{eq:continuous-mar-eif} is classical. Robins,
+Rotnitzky, and Zhao \cite{RobinsRotnitzkyZhao1994} establish inverse-probability
+and augmentation theory in broad missingness models. The longitudinal methods
+systematized by van der Laan and Robins \cite{vanDerLaanRobins2003} allow
+repeated censoring and treatment decisions; Tsiatis \cite{Tsiatis2006} gives a
+comprehensive semiparametric account. Thus sequential composition of adjoints
+is established. A causal-design calculus can still be useful by making the
+sequence---treatment selection, response selection, and source selection---
+visible in one notation.
+
+\subsection{DiD, continuous-treatment DiD, and DDD}
+
+Abadie \cite{Abadie2005} gives semiparametric DiD estimators, while Sant'Anna
+and Zhao \cite{SantAnnaZhao2020} derive doubly robust estimators and the
+semiparametric efficiency bound. Callaway and Sant'Anna
+\cite{CallawaySantAnna2021} treat staggered adoption and heterogeneity.
+Callaway, Goodman-Bacon, and Sant'Anna
+\cite{CallawayGoodmanBaconSantAnna2024} analyze identification and
+interpretation with continuous treatment. Hettinger, Lee, and Mitra
+\cite{HettingerLeeMitra2025} develop multiply robust estimation of continuous
+exposure effect curves. Chen, Sant'Anna, and Xie
+\cite{ChenSantAnnaXie2025} characterize efficient DiD and event-study estimators
+when multiple pre-periods supply overidentifying restrictions.
+
+Triple differences have a long applied history; Olden and Møen
+\cite{OldenMoen2022} formalize identification and common pitfalls, and Akbari,
+Kiyavash, and Ghassami \cite{AkbariKiyavashGhassami2025} develop modern robust
+DDD methodology. This literature is design-specific. It does not make DiD or
+DDD an untouched application, but it leaves room for a common operator language
+showing which innovations and selection kernels change across designs.
+
+\subsection{Transportability and multi-source data fusion}
+
+Data-fusion theory is already highly general. Li and Luedtke
+\cite{LiLuedtke2023} derive efficient estimation under alignment of sources with
+factors of a target law; their correction \cite{LiLuedtkeCorrection2025}
+clarifies an additional condition for one result. Graham, Carone, and Rotnitzky
+\cite{GrahamCaroneRotnitzky2024} provide universal influence-function and
+efficiency characterizations under general conditional and marginal alignments,
+including configurations not represented by a single factorization. Related
+transport and trial-combination work includes Bareinboim and Pearl
+\cite{BareinboimPearl2016} and Li \cite{Li2024}.
+
+These theories typically encode the data source by a discrete membership
+variable, though within-source variables can be continuous. They are much more
+general than ordinary missing-data formulas and must not be characterized as
+narrow. At the same time, their main abstraction is cross-source distributional
+alignment, not a cross-design causal sequence placing treatment-indexed
+potential outcomes, DiD changes, missingness, and experimental--observational
+combinations in one worked calculus.
+
+\subsection{Comparison of coverage}
+
+Table~\ref{tab:comparison} summarizes the division of labor. A check means the
+topic is central to the cited framework, not merely that its mathematics could
+in principle be adapted.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Coverage of neighboring literatures}
+\label{tab:comparison}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.23\textwidth}
+  *{4}{>{\centering\arraybackslash}X}}
+\toprule
+Literature & General score/CAR & Treatment support & DiD/DDD & Missing/data fusion \\
+\midrule
+Bickel et al.; van der Vaart; Gill et al.
+  & \checkmark & Abstractly & Abstractly & \checkmark \\
+Robins--Rotnitzky--Zhao; van der Laan--Robins; Tsiatis
+  & \checkmark & Longitudinal & Not central & \checkmark \\
+Hahn; Cattaneo; Ai et al.; continuous-dose work
+  & Uses it & Discrete--continuous & No & Usually not joint \\
+Abadie; Sant'Anna--Zhao; newer DiD/DDD
+  & Design-specific & Some & \checkmark & Usually not joint \\
+Li--Luedtke; Graham--Carone--Rotnitzky
+  & \checkmark & Within sources & Not central & \checkmark \\
+Proposed causal coarsening calculus
+  & Specializes & Discrete--mixed & \checkmark & Sequentially combines \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The table prevents two overstatements. It would not be credible to advertise
+the first theory covering discrete, continuous, and mixed treatments, because
+Ai et al.\ \cite{AiLintonMotegiZhang2021} and abstract CAR theory already do so
+in their domains. Nor would it be credible to advertise the first general
+theory of combined data, because Li and Luedtke \cite{LiLuedtke2023} and Graham,
+Carone, and Rotnitzky \cite{GrahamCaroneRotnitzky2024} supply broad data-fusion
+theories. The narrower gap is that these lines do not jointly organize DiD/DDD
+transformations, continuous or mixed treatment, missing outcomes, and source
+combination as successive causal coarsenings of one potential-outcome object.
+
+\subsection{A defensible contribution statement}
+
+The following statement is precise enough for a proposal or introduction:
+\begin{quote}
+\emph{We develop a causal-design calculus that starts from marginal full-data
+gradients and transports them through treatment assignment, outcome missingness,
+time differencing, and source selection using a common sequence of score
+operators. The calculus does not replace established coarsened-data operator
+theory; it specializes and composes it so that discrete, continuous, and mixed
+treatments can be handled in the same notation across unconfoundedness,
+DiD/DDD, and combined-data designs. A new theoretical component is a
+latent-completion theorem for two-period multivalued DiD: ordinary mean parallel
+trends, distributional parallel trends, and a full-vector
+conditional-independence completion induce the same maximal observed tangent
+space for the change law. Hence, whenever they identify the same ATT functional,
+its EIF is invariant across these completions.}
+\end{quote}
+
+This claim assigns prior art conservatively. The operator equation
+$A^*\phi_P=\phi_Q$ is established. The ATE, stochastic-intervention/MAR, and
+two-period DiD scores are established or immediate compositions of established
+results. The potentially publishable contribution is the cross-design causal
+synthesis, the conditions under which the simple marginal transfer is valid,
+and the DiD maximality/EIF-invariance theorem. A paper would be stronger if the
+calculus generated at least one genuinely nontrivial new EIF beyond the
+pedagogical examples and showed that it is easier to obtain, verify, or
+generalize than by direct observed-law differentiation.
+
+\section{Extensions for a full paper}\label{sec:extensions}
+
+\paragraph{Triple differences.}
+Define treatment-indexed triple-change potential outcomes and determine whether
+the relevant mean restrictions admit an observed-law-saturating CIA completion.
+When several comparison dimensions generate observable restrictions, derive
+the smaller tangent space and the projection that improves on a naively
+transferred score. This would test the boundary of the DiD invariance theorem.
+
+\paragraph{IV-type moment identification.}
+Replace equality of conditional potential-outcome distributions by conditional
+moment restrictions involving an instrument. Proposition~\ref{prop:if-equations}
+still applies, but the full-data tangent space is no longer unrestricted and
+the EIF requires projection onto the moment-restricted space. A useful theory
+would show how a full-data moment gradient and an observation operator interact,
+including continuous or multivalued instruments and missing outcomes.
+
+\paragraph{Observational--experimental combinations.}
+Introduce a discrete source label, allow treatment support and randomization
+rules to differ across sources, and impose explicit transport alignments. The
+treatment and response operators can then be composed with a source-selection
+operator. The analysis should connect directly to Li and Luedtke
+\cite{LiLuedtke2023}, Graham, Carone, and Rotnitzky
+\cite{GrahamCaroneRotnitzky2024}, and Li \cite{Li2024}, explaining what causal
+potential-outcome structure adds to their general data-fusion results.
+
+Other directions include dynamic regimes, interference, outcome measurement
+error, and continuous-treatment DiD with regular integrated targets. Estimator
+construction, nuisance-rate conditions, cross-fitting, simulation, and empirical
+illustration are intentionally outside the scope of this note.
+
+\section{Conclusion}
+
+The full-to-observed passage has a simple logical structure. Identification
+states which observed functional equals the causal target. Differentiability
+produces a full-data gradient. The score and adjoint operators transport that
+gradient through what is observed, while separate mechanism-score equations
+ensure that treatment or missingness perturbations do not change the target.
+CAR is not necessary for these equations. Its special role is to deliver a
+maximal observed tangent space under a rich model, at which point a valid
+influence function is automatically efficient.
+
+For marginal causal targets, an additive full-data gradient converts under CIA
+to the density-ratio formula \eqref{eq:transfer}, and sequential coarsening
+composes the ratios. In two-period DiD, ordinary mean parallel trends is not
+CAR, but its observed change-law model is already maximal; a stronger
+CAR-compatible completion therefore yields the same EIF for the same identified
+ATT. These facts offer a clean pedagogical spine. Whether they support a new
+paper depends on extending the spine to a genuinely new cross-design result---
+most plausibly DDD, moment-restricted IV designs, or observational--experimental
+fusion---while acknowledging the mature abstract theory on which it rests.
+
+\begin{thebibliography}{99}
+
+\bibitem{Abadie2005}
+A.~Abadie (2005). Semiparametric difference-in-differences estimators.
+\emph{Review of Economic Studies} 72, 1--19.
+\href{https://doi.org/10.1111/0034-6527.00321}{doi:10.1111/0034-6527.00321}.
+
+\bibitem{AiLintonMotegiZhang2021}
+C.~Ai, O.~Linton, K.~Motegi, and Z.~Zhang (2021). A unified framework for
+efficient estimation of general treatment models.
+\emph{Quantitative Economics} 12, 779--816.
+\href{https://doi.org/10.3982/QE1167}{doi:10.3982/QE1167}.
+
+\bibitem{AkbariKiyavashGhassami2025}
+S.~Akbari, N.~Kiyavash, and A.~Ghassami (2025). Triple difference causal
+inference: a framework for identification, estimation, and robustness.
+\emph{arXiv:2502.19788}.
+\href{https://arxiv.org/abs/2502.19788}{arXiv:2502.19788}.
+
+\bibitem{BareinboimPearl2016}
+E.~Bareinboim and J.~Pearl (2016). Causal inference and the data-fusion problem.
+\emph{Proceedings of the National Academy of Sciences} 113, 7345--7352.
+\href{https://doi.org/10.1073/pnas.1510507113}{doi:10.1073/pnas.1510507113}.
+
+\bibitem{BickelEtAl1993}
+P.~J. Bickel, C.~A.~J. Klaassen, Y.~Ritov, and J.~A. Wellner (1993).
+\emph{Efficient and Adaptive Estimation for Semiparametric Models}.
+Johns Hopkins University Press.
+
+\bibitem{CallawayGoodmanBaconSantAnna2024}
+B.~Callaway, A.~Goodman-Bacon, and P.~H.~C. Sant'Anna (2024).
+Difference-in-differences with a continuous treatment.
+\emph{NBER Working Paper 32117}; revised version of arXiv:2107.02637.
+\href{https://doi.org/10.3386/w32117}{doi:10.3386/w32117}.
+
+\bibitem{CallawaySantAnna2021}
+B.~Callaway and P.~H.~C. Sant'Anna (2021). Difference-in-differences with
+multiple time periods. \emph{Journal of Econometrics} 225, 200--230.
+\href{https://doi.org/10.1016/j.jeconom.2020.12.001}{doi:10.1016/j.jeconom.2020.12.001}.
+
+\bibitem{Cattaneo2010}
+M.~D. Cattaneo (2010). Efficient semiparametric estimation of multi-valued
+treatment effects under ignorability. \emph{Journal of Econometrics} 155,
+138--154.
+\href{https://doi.org/10.1016/j.jeconom.2009.09.023}{doi:10.1016/j.jeconom.2009.09.023}.
+
+\bibitem{ChenSantAnnaXie2025}
+X.~Chen, P.~H.~C. Sant'Anna, and Y.~Xie (2025). Efficient
+difference-in-differences and event study estimators. \emph{arXiv:2506.17729}.
+\href{https://arxiv.org/abs/2506.17729}{arXiv:2506.17729}.
+
+\bibitem{DiazVanDerLaan2012}
+I.~Díaz and M.~J. van der Laan (2012). Population intervention causal effects
+based on stochastic interventions. \emph{Biometrics} 68, 541--549.
+\href{https://doi.org/10.1111/j.1541-0420.2011.01685.x}{doi:10.1111/j.1541-0420.2011.01685.x}.
+
+\bibitem{GillVanDerLaanRobins1997}
+R.~D. Gill, M.~J. van der Laan, and J.~M. Robins (1997). Coarsening at random:
+characterizations, conjectures, counter-examples. In D.~Y. Lin and T.~R.
+Fleming (eds.), \emph{Proceedings of the First Seattle Symposium in
+Biostatistics}, Lecture Notes in Statistics 123, 255--294. Springer.
+\href{https://doi.org/10.1007/978-1-4684-6316-3_14}{doi:10.1007/978-1-4684-6316-3\_14}.
+
+\bibitem{GrahamCaroneRotnitzky2024}
+E.~Graham, M.~Carone, and A.~Rotnitzky (2024). Towards a unified theory for
+semiparametric data fusion with individual-level data. \emph{arXiv:2409.09973}.
+\href{https://arxiv.org/abs/2409.09973}{arXiv:2409.09973}.
+
+\bibitem{Hahn1998}
+J.~Hahn (1998). On the role of the propensity score in efficient semiparametric
+estimation of average treatment effects. \emph{Econometrica} 66, 315--331.
+\href{https://doi.org/10.2307/2998560}{doi:10.2307/2998560}.
+
+\bibitem{HeitjanRubin1991}
+D.~F. Heitjan and D.~B. Rubin (1991). Ignorability and coarse data.
+\emph{Annals of Statistics} 19, 2244--2253.
+\href{https://doi.org/10.1214/aos/1176348396}{doi:10.1214/aos/1176348396}.
+
+\bibitem{HettingerLeeMitra2025}
+G.~Hettinger, Y.~Lee, and N.~Mitra (2025). Multiply robust
+difference-in-differences estimation of causal effect curves for continuous
+exposures. \emph{Biometrics} 81, ujaf015.
+\href{https://doi.org/10.1093/biomtc/ujaf015}{doi:10.1093/biomtc/ujaf015}.
+
+\bibitem{HiranoImbensRidder2003}
+K.~Hirano, G.~W. Imbens, and G.~Ridder (2003). Efficient estimation of average
+treatment effects using the estimated propensity score. \emph{Econometrica}
+71, 1161--1189.
+\href{https://doi.org/10.1111/1468-0262.00442}{doi:10.1111/1468-0262.00442}.
+
+\bibitem{Kennedy2016}
+E.~H. Kennedy (2016). Semiparametric theory and empirical processes in causal
+inference. In M.~He et al.\ (eds.), \emph{Statistical Causal Inferences and
+Their Applications in Public Health Research}, 141--167. Springer.
+\href{https://doi.org/10.1007/978-3-319-41259-7_8}{doi:10.1007/978-3-319-41259-7\_8}.
+
+\bibitem{KennedyMaMcHughSmall2017}
+E.~H. Kennedy, Z.~Ma, M.~D. McHugh, and D.~S. Small (2017). Non-parametric
+methods for doubly robust estimation of continuous treatment effects.
+\emph{Journal of the Royal Statistical Society, Series B} 79, 1229--1245.
+\href{https://doi.org/10.1111/rssb.12212}{doi:10.1111/rssb.12212}.
+
+\bibitem{Li2024}
+H.~H. Li (2024). Efficient combination of observational and experimental
+datasets under general restrictions on outcome mean functions.
+\emph{arXiv:2406.06941}.
+\href{https://arxiv.org/abs/2406.06941}{arXiv:2406.06941}.
+
+\bibitem{LiLuedtke2023}
+S.~Li and A.~Luedtke (2023). Efficient estimation under data fusion.
+\emph{Biometrika} 110, 1041--1054.
+\href{https://doi.org/10.1093/biomet/asad007}{doi:10.1093/biomet/asad007}.
+
+\bibitem{LiLuedtkeCorrection2025}
+S.~Li and A.~Luedtke (2025). Correction to: Efficient estimation under data
+fusion. \emph{Biometrika} 112, asaf005.
+\href{https://doi.org/10.1093/biomet/asaf005}{doi:10.1093/biomet/asaf005}.
+
+\bibitem{OldenMoen2022}
+A.~Olden and J.~Møen (2022). The triple difference estimator.
+\emph{Econometrics Journal} 25, 531--553.
+\href{https://doi.org/10.1093/ectj/utac010}{doi:10.1093/ectj/utac010}.
+
+\bibitem{RobinsRotnitzkyZhao1994}
+J.~M. Robins, A.~Rotnitzky, and L.~P. Zhao (1994). Estimation of regression
+coefficients when some regressors are not always observed.
+\emph{Journal of the American Statistical Association} 89, 846--866.
+\href{https://doi.org/10.1080/01621459.1994.10476818}{doi:10.1080/01621459.1994.10476818}.
+
+\bibitem{SantAnnaZhao2020}
+P.~H.~C. Sant'Anna and J.~Zhao (2020). Doubly robust difference-in-differences
+estimators. \emph{Journal of Econometrics} 219, 101--122.
+\href{https://doi.org/10.1016/j.jeconom.2020.06.003}{doi:10.1016/j.jeconom.2020.06.003}.
+
+\bibitem{Tsiatis2006}
+A.~A. Tsiatis (2006). \emph{Semiparametric Theory and Missing Data}. Springer.
+\href{https://doi.org/10.1007/0-387-37345-4}{doi:10.1007/0-387-37345-4}.
+
+\bibitem{vanDerLaanRobins2003}
+M.~J. van der Laan and J.~M. Robins (2003). \emph{Unified Methods for Censored
+Longitudinal Data and Causality}. Springer.
+\href{https://doi.org/10.1007/978-0-387-21700-0}{doi:10.1007/978-0-387-21700-0}.
+
+\bibitem{vanDerVaart1998}
+A.~W. van der Vaart (1998). \emph{Asymptotic Statistics}. Cambridge University
+Press.
+\href{https://doi.org/10.1017/CBO9780511802256}{doi:10.1017/CBO9780511802256}.
+
+\end{thebibliography}
+\end{document}

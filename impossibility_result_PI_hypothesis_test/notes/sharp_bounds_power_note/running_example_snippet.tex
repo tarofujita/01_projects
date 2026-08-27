@@ -1,0 +1,138 @@
+% ==================================================================
+% Running example: covariate vs. no-covariate bounds on
+% treatment-effect heterogeneity.
+%
+% Drop-in block for sharp_bounds_power_note.tex.
+% Suggested placement: end of Section 1 (after the regularity
+% conditions), so it can be revisited after Theorems 1 and 2.
+%
+% Adjust before compiling:
+%  * theorem environments: assumes \newtheorem{example}[theorem]{Example}
+%    and \newtheorem{remark}[theorem]{Remark} exist;
+%  * plain-text references "Theorem 1", "Theorem 2", "equation (6)",
+%    "Proposition 1" should be replaced by \ref{...} to your labels;
+%  * optionally cite Ji, Lei, and Spector (covariate-assisted bounds)
+%    where indicated.
+% ==================================================================
+
+\begin{example}[Treatment-effect heterogeneity with and without a covariate]
+\label{ex:running}
+The following example is used throughout for illustration. Units have
+potential outcomes $(Y(1),Y(0))$ and a scalar covariate $X$; treatment
+$D$ is randomized, and the analyst observes $(D,\,Y = Y(D),\,X)$. The
+latent object $Q$ is the joint law of $(Y(1),Y(0),X)$: the data
+identify the two pairs $(Y(1),X)$ and $(Y(0),X)$ but never the
+coupling of $Y(1)$ with $Y(0)$. Specify
+\begin{equation*}
+X \sim \mathcal{N}(0,1), \qquad
+Y(d) = a_d + b_d X + \varepsilon_d, \qquad
+\varepsilon_d \mid X \sim \mathcal{N}(0,\tau_d^2), \quad \tau_d > 0,
+\end{equation*}
+with the joint law of $(\varepsilon_1,\varepsilon_0)$ given $X$
+unrestricted apart from these margins. Write
+$\sigma_d^2 = \operatorname{Var}(Y(d)) = b_d^2 + \tau_d^2$. For a known
+tolerance $v_0>0$, the parameter of interest is the homogeneity margin
+\begin{equation*}
+\theta(Q) = v_0 - \operatorname{Var}_Q\bigl(Y(1)-Y(0)\bigr),
+\end{equation*}
+so that rejecting in favor of $H_1:\theta_{\mathrm{SL}}(P)>0$ certifies
+that treatment-effect dispersion is below $v_0$ under \emph{every}
+latent law compatible with the data.
+
+\emph{Latent sets.} Let $\mathcal{Q}(P)$ collect the joint laws of
+$(Y(1),Y(0),X)$ consistent with both identified pairs, and let
+$\mathcal{Q}'(P)$ collect those consistent only with the marginal laws
+of $Y(1)$ and $Y(0)$ --- the constraint set of an analyst who never
+recorded $X$. Then $\mathcal{Q}(P) \subseteq \mathcal{Q}'(P)$: the
+no-covariate bound is the infimum over a strictly larger set, exactly
+the outer relaxation of Section~1. (Replacing $X$ by a coarsening
+$g(X)$ produces intermediate relaxations, monotone in information.)
+% Covariate-assisted sharpening of this kind is the theme of
+% \citet{JiLeiSpector2024}. % <-- optional
+
+\emph{Bounds.} Conditionally on $X$, Cauchy--Schwarz gives
+$\operatorname{Cov}(\varepsilon_1,\varepsilon_0 \mid X) \ge
+-\tau_1\tau_0$, attained by the conditionally antitone Gaussian
+coupling $\varepsilon_0 = -(\tau_0/\tau_1)\,\varepsilon_1$; marginally,
+$\operatorname{Cov}(Y(1),Y(0)) \ge -\sigma_1\sigma_0$, attained by the
+antitone coupling of the two Gaussian marginals. Hence both infima are
+attained and
+\begin{equation}
+\label{eq:ex-bounds}
+\theta_{\mathrm{SL}}(P) = v_0 - (b_1-b_0)^2 - (\tau_1+\tau_0)^2,
+\qquad
+\theta_{\mathrm{CL}}(P) = v_0 - (\sigma_1+\sigma_0)^2 .
+\end{equation}
+The gap is
+\begin{equation}
+\label{eq:ex-gap}
+\Delta(P)
+= 2\bigl\{\sigma_1\sigma_0 + b_1 b_0 - \tau_1\tau_0\bigr\}
+\;\ge\; 0,
+\end{equation}
+by Cauchy--Schwarz applied to the vectors $(b_1,\tau_1)$ and
+$(-b_0,\tau_0)$, with equality if and only if $b_1\tau_0 + b_0\tau_1 =
+0$. The equivalence set
+\begin{equation*}
+\mathcal{E} = \{\,b_1\tau_0 + b_0\tau_1 = 0\,\}
+\end{equation*}
+is a smooth codimension-one manifold containing the
+uninformative-covariate locus $\{b_1=b_0=0\}$: the two bounds coincide
+precisely when the marginally least favorable coupling (perfect
+negative correlation of $Y(1)$ and $Y(0)$) survives conditioning on
+$X$. Near $\mathcal{E}$ the gap vanishes quadratically,
+$\Delta(P) = (b_1\tau_0+b_0\tau_1)^2/(\tau_1\tau_0) + o(\|b\|^2)$,
+the same tangential geometry as $\Delta = K\nu^2$ in Section~5.
+
+\emph{Regularity.} Unlike Fr\'echet or intersection bounds, neither
+expression in \eqref{eq:ex-bounds} involves a maximum or minimum: both
+are smooth functions of $(b_1,b_0,\tau_1,\tau_0)$ wherever $\tau_d>0$,
+with regular asymptotically linear plug-ins (arm-wise least-squares
+slopes and residual variances), so the regularity conditions of
+Section~1 hold. Tangency can be seen by hand: in the coordinates
+$(b_1,b_0,\tau_1,\tau_0)$,
+\begin{equation*}
+\nabla\theta_{\mathrm{SL}}
+= -2\bigl(b_1-b_0,\; -(b_1-b_0),\; \tau_1+\tau_0,\; \tau_1+\tau_0\bigr),
+\qquad
+\nabla\theta_{\mathrm{CL}}
+= -2(\sigma_1+\sigma_0)
+   \Bigl(\tfrac{b_1}{\sigma_1},\; \tfrac{b_0}{\sigma_0},\;
+         \tfrac{\tau_1}{\sigma_1},\; \tfrac{\tau_0}{\sigma_0}\Bigr),
+\end{equation*}
+and the two gradients agree at every point of $\mathcal{E}$ --- at
+$b_1=b_0=0$ both reduce to
+$\bigl(0,0,-2(\tau_1+\tau_0),-2(\tau_1+\tau_0)\bigr)$ --- a direct
+verification of Theorem~1.
+
+\emph{Power dichotomy.} The testing boundary
+$\{\theta_{\mathrm{SL}}=0\}$ meets $\mathcal{E}$ at interior points,
+for example $b_1=b_0=0$ with $(\tau_1+\tau_0)^2 = v_0$. There
+Theorem~2(ii)--(iii) applies: the covariate-free test is
+asymptotically equivalent to the efficient covariate test, so
+discarding an \emph{irrelevant} covariate costs nothing at first
+order. At boundary points with $b_1=b_0=\nu \ne 0$, instead,
+$\Delta(P) = 4\nu^2 > 0$ and Theorem~2(i) applies: the covariate-free
+test's local power collapses to zero, so discarding a \emph{relevant}
+covariate is fatal at first order.
+\end{example}
+
+\begin{remark}[Relation to the curved example of Section~5]
+\label{rem:ex-kappa-zero}
+Along the path $b_1=b_0=\nu$, $\tau_1=\tau_0=\tau$, writing
+$\mu = v_0 - 4\tau^2$, the bounds in \eqref{eq:ex-bounds} become
+\begin{equation*}
+\theta_{\mathrm{SL}} = \mu, \qquad
+\theta_{\mathrm{CL}} = \mu - 4\nu^2,
+\end{equation*}
+which is the form of equation~(6) with $\kappa = 0$ and $K = 4$: a
+common covariate loading leaves the sharp bound exactly flat in the
+nuisance direction, because it cancels from $Y(1)-Y(0)$. With
+$\kappa=0$ the sharp statistic requires no nuisance-dependent
+critical-value correction, so the size-calibration channel that drives
+Proposition~1 is absent, in line with the scalar normal-mean warning
+following Theorem~2. The running example thus carries the entire
+first-order content of Theorems~1--2, while the curvature $\kappa>0$
+built into Section~5 is exactly what a higher-order reversal
+additionally requires.
+\end{remark}
